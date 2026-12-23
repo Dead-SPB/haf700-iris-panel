@@ -25,6 +25,21 @@ This repository is a **standalone implementation**. It builds on the reverse-eng
 
 ---
 
+## The application
+
+Session running, panel answering its own requests; the same window in German and Russian (the UI has
+three languages, and switching it rebuilds every label, including the tray menu and the log):
+
+| English | Deutsch | Русский |
+|---|---|---|
+| ![English UI](docs/img/ui-en.png) | ![German UI](docs/img/ui-de.png) | ![Russian UI](docs/img/ui-ru.png) |
+
+Captured by the application itself (`IRIS.exe --winsnap out.png`) from build v0.0.50 — the v1.0.0 UI is
+the same except for the version in the caption. No photo of the real glass is included yet: the panel
+photographs are still to be taken.
+
+---
+
 ## Does it really work? How we know
 
 Every claim in these docs is tagged with the level of evidence it rests on:
