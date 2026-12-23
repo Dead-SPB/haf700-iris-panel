@@ -24,7 +24,7 @@ Measured on our own case; every row carries its evidence level.
 | Density | 120 dpi ⇒ the active circle is **4.0″ ≈ 101.6 mm** | `TCP` |
 | Visible circle on the glass | centre ≈ (240, 240), radius ≈ 240 px; all four corners of the frame are outside the visible circle | `EYE`+`SHOT` (measured from a photo of a test pattern, `tools/measure_photo_circle.py`) |
 | Framebuffer contents | `screencap` captures the Android UI (`FLAG_SECURE` set on the app window) but **does not capture the video plane** used by media mode 17 | `SHOT` |
-| Display init sequence | present in the kernel image (`artifacts/panel-dump/dummy.bin`), i.e. in-tree, not in the app | `SRC` |
+| Display init sequence | inside the kernel image of the firmware (we read it out of a partition dump), i.e. in-tree, not in the app | `SRC` |
 
 ## Backlight
 
@@ -54,7 +54,3 @@ read `/proc/uptime` instead. (`TCP`)
 - A datasheet for the HX8369 variant: the init sequence is in the kernel image, and we extracted it
   rather than guessing timings.
 - The second MagicBox revision / other cases with the same board — untested.
-- Replacing the module with an ESP32-S3 and a round 480×480 "3SPI+RGB" panel: evaluated, not built.
-  A 16-bit RGB bus fits the pin count, 18-bit is a squeeze; one 480×480 RGB565 frame is 450 KiB so
-  PSRAM is mandatory; pixel clock 4–8 МГц is enough for a slow carousel; USB-CDC plus JPEG streaming
-  replaces the Android stack — and the stock video path (H.264 in the firmware) is lost.

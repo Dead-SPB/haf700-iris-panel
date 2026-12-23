@@ -20,6 +20,8 @@ screenshot someone liked.
 
 ```powershell
 IRIS.exe --winsnap window.png    # render the window to PNG, exit
+IRIS.exe --shots shots           # one run: shots-ru/en/de.png + shots-report.txt with the real
+                                 # caption of the start button and the status line per language
 IRIS.exe --uicheck report.txt    # build 15 dialog variants, check slot persistence
 IRIS.exe --langcheck report.txt  # walk all three languages, look for overlaps/clipping
 IRIS.exe --themetest report.txt  # light/dark palette sanity
@@ -53,8 +55,8 @@ version labelling, the ADB shutdown gate, heartbeat rules.
 ## Audits of the sources
 
 ```powershell
-python tools/loc_check.py    # 489 keys; every UI string in code and XAML must have ru/en/de
-python tools/log_scan.py     # no untranslated log strings
+python tools/experiments/loc_check.py    # 489 keys; every UI string in code and XAML must have ru/en/de
+python tools/experiments/log_scan.py     # no untranslated log strings
 python tools/theme_check.py  # no hard-coded colours
-python tools/ps1_check.py    # PowerShell parses; BOM preserved
+python tools/experiments/experiments/ps1_check.py    # PowerShell parses; BOM preserved
 ```

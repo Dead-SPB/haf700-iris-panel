@@ -98,7 +98,7 @@ backlight obeying your PC, and the dial/ring artwork replaced.
 - **The version is visible**: window caption `IRIS Panel v1.0.0 — Cooler Master HAF 700 EVO` and the tray
   tooltip; the EXE carries it in `FileVersion`/`ProductVersion`/`FileDescription`.
 - **Self-check switches** that drive the UI without a mouse and write a report — `--uicheck`,
-  `--langcheck`, `--themetest`, `--traycheck`, `--winsnap`, `--editslot`, `--showdialog`, `--showscreen`,
+  `--langcheck`, `--themetest`, `--traycheck`, `--winsnap`, `--shots`, `--editslot`, `--showdialog`, `--showscreen`,
   `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`. They exist because “it looks fine in a
   screenshot” is not proof; see [docs/VERIFYING.md](docs/VERIFYING.md).
 - A **command-line twin** (`tools/IrisCli`) with the same protocol code: `info`, `status`, `raw`,
@@ -125,8 +125,11 @@ Session running, panel answering its own requests; the same window in German and
 |---|---|---|
 | ![English UI](docs/img/ui-en.png) | ![German UI](docs/img/ui-de.png) | ![Russian UI](docs/img/ui-ru.png) |
 
-Captured by the application itself (`IRIS.exe --winsnap out.png`) from build v0.0.50 — the v1.0.0 UI is
-the same except for the version in the caption.
+Captured by the application itself: `IRIS.exe --shots shots` walks RU → EN → DE in one run and writes
+beside the PNGs a report with the real caption of the start button and the status line for each
+shot (`ru … кнопка=«Подключить и запустить»`, `en … кнопка=«Connect & start»`, `de … кнопка=«Verbinden & starten»`).
+Before that we took three shots by editing `settings.json` in another folder — all three came out
+Russian, because the program reads its settings from the EXE folder. That is why `--shots` exists.
 
 ---
 
@@ -174,16 +177,16 @@ dotnet run --project src/IrisPanel -c Release
 runtime\adb.exe pull /system/priv-app/app_pd12.apk artifacts\apk\app_pd12.apk
 
 # 2. build our patch (apktool → smali hooks → dex only → re-sign)
-./tools/apk-patch/build.ps1
+./tools/experiments/experiments/apk-patch/build.ps1
 
 # 3. install it (backup, remount /system rw, verified push, reboot, checks)
-./tools/apk-patch/install.ps1
+./tools/experiments/experiments/apk-patch/install.ps1
 
 # 4. run the application: it forwards tcp:18888 → tcp:9900, answers the panel, keeps the heartbeat
 dotnet run --project src/IrisPanel -c Release
 
 # 5. want the case back as it left the factory?
-./tools/apk-patch/install.ps1 -Restore
+./tools/experiments/experiments/apk-patch/install.ps1 -Restore
 ```
 
 Details, exact expectations and the traps we already fell into:
@@ -192,7 +195,7 @@ Details, exact expectations and the traps we already fell into:
 ## Release build
 
 ```powershell
-./tools/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
+./tools/experiments/experiments/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
 ```
 
 Prebuilt files for this release are attached to the GitHub Release for tag `v1.0.0`: the ZIP with the
@@ -207,7 +210,7 @@ application, the patched APK, and the stock APK we started from.
 | `src/IrisPanel.Sensors/` | sensor sources: HWiNFO (Remote Data Sharing / shared memory), LibreHardwareMonitor client, demo, composite |
 | `src/IrisPanel.SensorsHost/` | the elevated `IrisSensors.exe` helper (UAC once) |
 | `tools/IrisCli/` | command-line probes for the panel |
-| `tools/apk-patch/` | smali sources, patcher, `build.ps1`, `install.ps1` |
+| `tools/experiments/experiments/apk-patch/` | smali sources, patcher, `build.ps1`, `install.ps1` |
 | `tools/*.py`, `tools/*.ps1` | audits (localisation, log strings, themes, PowerShell) and measurement helpers (circle geometry, APK pixel maps) |
 | `tests/` | xUnit tests + test media with their licences |
 | `docs/` | English documentation |

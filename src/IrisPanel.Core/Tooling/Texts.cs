@@ -585,6 +585,7 @@ public static class Texts
         ["dialfit: пусто"] = ("dialfit: empty", "dialfit: leer"),
         ["langcheck: мест с русской подписью — {0}"] = ("langcheck: places with Russian captions — {0}", "langcheck: Stellen mit russischen Beschriftungen — {0}"),
         ["langcheck: не записал отчёт — "] = ("langcheck: could not write the report — ", "langcheck: Bericht nicht geschrieben — "),
+        ["не записал отчёт — "] = ("could not write the report — ", "Bericht konnte nicht geschrieben werden — "),
         ["langcheck: русским в чужих языках не пахнет"] = ("langcheck: no Russian left in the other languages", "langcheck: in fremden Sprachen nichts Russisches"),
         ["ringlook не вышло: "] = ("ringlook failed: ", "ringlook fehlgeschlagen: "),
         ["themetest: до {0:F1}, после {1:F1} — "] = ("themetest: before {0:F1}, after {1:F1} — ", "themetest: vorher {0:F1}, nachher {1:F1} — "),

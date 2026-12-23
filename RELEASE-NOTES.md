@@ -25,7 +25,7 @@ host. Where a claim is weaker than that, it says so.
 - Version is shown where it helps: window caption `IRIS Panel v1.0.0 — Cooler Master HAF 700 EVO` and the
   tray tooltip; the EXE carries the version in `FileVersion`/`ProductVersion`/`FileDescription`.
 - Machine-verifiable UI: `--winsnap`, `--uicheck`, `--langcheck`, `--themetest`, `--traycheck`,
-  `--editslot`, `--showdialog`, `--showscreen`, `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`.
+  `--editslot`, `--showdialog`, `--showscreen`, `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`, `--shots`.
 
 ## Panel APK patch
 
@@ -54,4 +54,4 @@ host. Where a claim is weaker than that, it says so.
 - Case-fan modes 9–13 are not mapped to physical headers on our board.
 - HWiNFO Free stops serving shared memory after ≈12 h.
 - Only our panel revision is tested. The 12-slot limit and "one client on 9900" are firm.
-- The media loop of 300 s, the burn-in soak and the ESP32-S3 replacement study are unfinished.
+- The 300 s media loop and the burn-in soak are unfinished.

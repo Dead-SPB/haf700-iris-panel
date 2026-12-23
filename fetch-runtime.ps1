@@ -108,9 +108,11 @@ if (Test-Path $ff) {
     $ErrorActionPreference = 'Continue'      # ffmpeg пишет баннер в stderr — это не ошибка
     $buildInfo = & $ff -build_id 2>&1
     $ErrorActionPreference = $prev
+      $LASTEXITCODE = 0                    # ffmpeg вернул 1 из-за -build_id: это не провал загрузки
     $buildInfo | Out-File -FilePath (Join-Path $LicenseDir 'FFMPEG-BUILD.txt') -Encoding utf8
     Write-Host "  + licenses/FFMPEG-BUILD.txt: $($buildInfo -join ' ')"
 }
 
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 Write-Host "Готово. В runtime/: $(Get-ChildItem $OutDir -Name)"
+exit 0

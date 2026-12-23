@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         "--dialwindow", "--showdialog", "--editslot", "--showscreen",
         "--themetest",
         "--langcheck",
+        "--shots",
     };
 
     /// <summary>Запуск сделан ради машинной проверки по флагу, а не ради работы в трее.</summary>
@@ -128,6 +129,36 @@ public partial class MainWindow : Window
                 Loc.Lang = keep;
                 _tray?.Relabel();
                 try { File.WriteAllLines(trayCheck, lines); } catch { /* пусть хотя бы корректно выйдет */ }
+                _exiting = true;
+                Application.Current.Shutdown();
+            };
+        }
+
+        // --shots <префикс>: снять ГЛАВНОЕ ОКНО во всех трёх языках одним прогоном и рядом положить
+        // отчёт, какой язык какой снимок (по реальной подписи кнопки и строке состояния). Это нужно
+        // для документации: снимать «через settings.json в другой папке» нельзя — программа читает
+        // настройки из папки EXE, и 23.12 все три снимка в README вышли русскими, хотя в настройках
+        // стояли en и de.
+        var shots = Switch(Environment.GetCommandLineArgs(), "--shots");
+        if (!string.IsNullOrWhiteSpace(shots))
+        {
+            ContentRendered += async (_, _) =>
+            {
+                var keepLang = Loc.Lang;
+                var report = new List<string>();
+                foreach (var lang in new[] { Loc.Ru, Loc.En, Loc.De })
+                {
+                    Loc.Lang = lang;
+                    await Task.Delay(900);            // окно перестраивается на Loc.Changed
+                    var file = $"{shots}-{lang}.png";
+                    var ok = DarkTitleBar.SaveWindowPng(this, file);
+                    report.Add($"{lang}: файл={file} ok={ok} кнопка=«{StartButton.Content}» " +
+                               $"состояние=«{StatusText.Text}»");
+                    Log(Texts.Tr("снимок окна: ") + file);
+                }
+                Loc.Lang = keepLang;
+                try { File.WriteAllLines(shots + "-report.txt", report); }
+                catch (Exception ex) { Log(Texts.Tr("не записал отчёт — ") + ex.Message); }
                 _exiting = true;
                 Application.Current.Shutdown();
             };

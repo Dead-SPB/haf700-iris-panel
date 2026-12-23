@@ -70,5 +70,5 @@ trustworthy in pulled mode.
 
 Every interactive surface has a switch that exercises it without a mouse and writes a report:
 `--uicheck`, `--langcheck`, `--themetest`, `--traycheck`, `--winsnap`, `--editslot`, `--showdialog`,
-`--showscreen`, `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`. Any of these also keeps the
+`--showscreen`, `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`, `--shots`. Any of these also keeps the
 window on screen instead of hiding it, so a screenshot (`SHOT`) is always possible.
