@@ -46,6 +46,9 @@ public sealed class Adb
     public static string? Locate(string? baseDir = null)
     {
         baseDir ??= AppContext.BaseDirectory;
+        // явный путь важнее всех поисков: так настраивает себя CI и любой, у кого adb в необычном месте
+        var fromEnv = Environment.GetEnvironmentVariable("IRIS_ADB");
+        if (!string.IsNullOrWhiteSpace(fromEnv) && File.Exists(fromEnv)) return fromEnv;
         // для single-file-публикации BaseDirectory — временная папка распаковки, поэтому обязательно
         // смотрим папку самого EXE: иначе запуск из ярлыка с другой рабочей папкой остаётся без adb
         var dirs = new List<string> { baseDir, Environment.CurrentDirectory };
@@ -53,6 +56,10 @@ public sealed class Adb
         if (!string.IsNullOrEmpty(exeDir)) dirs.Insert(0, exeDir);
         var parent = Directory.GetParent(baseDir.TrimEnd(Path.DirectorySeparatorChar))?.FullName;
         if (parent is not null) dirs.Add(parent);
+        // тесты запускаются из bin\Release\… и рабочая папка у testhost — не корень репозитория,
+        // а `runtime/adb.exe` лежит в корне: поднимаемся вверх (23.12, так падал CI)
+        for (var up = new DirectoryInfo(baseDir); up is not null && dirs.Count < 24; up = up.Parent)
+            dirs.Add(up.FullName);
 
         var candidates = new List<string>();
         foreach (var d in dirs)
