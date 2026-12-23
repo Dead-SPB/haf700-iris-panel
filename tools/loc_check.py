@@ -15,6 +15,13 @@ import os
 import re
 import sys
 
+# на Windows консоль по умолчанию cp866/cp1251 и падает на кириллице в выводе (23.12:
+# UnicodeEncodeError в CI) — переключаем вывод в UTF-8. ВАЖНО: это должно стоять ДО всего
+# вывода, иначе не помогает
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, 'reconfigure'):
+        _s.reconfigure(encoding='utf-8', errors='replace')
+
 # таблица переводов живёт в Core (`Texts.cs`), чтобы её видели эмиттеры журнала из Sensors/Core;
 # старый `Localization.cs` оставлен как обход дерева — на всякий случай читаем оба
 LOC = "src/IrisPanel.Core/Tooling/Texts.cs"
@@ -111,8 +118,3 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 
-# на Windows консоль по умолчанию cp866/cp1251 и падает на кириллице в выводе
-# (23.12: UnicodeEncodeError в CI) — переключаем вывод в UTF-8
-for _s in (sys.stdout, sys.stderr):
-    if hasattr(_s, 'reconfigure'):
-        _s.reconfigure(encoding='utf-8', errors='replace')

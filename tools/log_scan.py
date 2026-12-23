@@ -13,6 +13,13 @@ import glob
 import re
 import sys
 
+# на Windows консоль по умолчанию cp866/cp1251 и падает на кириллице в выводе (23.12:
+# UnicodeEncodeError в CI) — переключаем вывод в UTF-8. ВАЖНО: это должно стоять ДО всего
+# вывода, иначе не помогает
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, 'reconfigure'):
+        _s.reconfigure(encoding='utf-8', errors='replace')
+
 CALL = re.compile(r"\b(?:Log\(|Log\?\.Invoke\(|_log\(|\blog\()")
 CYR = re.compile(r"[А-Яа-яЁё]")
 WRAP = re.compile(r"\b(?:Loc\.Tr|Loc\.T|Texts\.T|Texts\.Tr)\s*\(")
@@ -54,8 +61,3 @@ else:
         print(f"{path}:{n}: {' | '.join(lits)}")
     print("мест без перевода:", len(rows), "; уникальных строк:", len(templates))
 
-# на Windows консоль по умолчанию cp866/cp1251 и падает на кириллице в выводе
-# (23.12: UnicodeEncodeError в CI) — переключаем вывод в UTF-8
-for _s in (sys.stdout, sys.stderr):
-    if hasattr(_s, 'reconfigure'):
-        _s.reconfigure(encoding='utf-8', errors='replace')
