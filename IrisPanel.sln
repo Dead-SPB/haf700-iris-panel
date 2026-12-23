@@ -1,0 +1,54 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisPanel.Core", "src\IrisPanel.Core\IrisPanel.Core.csproj", "{45C6BA02-6590-46B4-B67F-E523E61133A7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisPanel.Sensors", "src\IrisPanel.Sensors\IrisPanel.Sensors.csproj", "{07719069-9F0C-4698-937A-0F9F8DDA350B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisPanel.SensorsHost", "src\IrisPanel.SensorsHost\IrisPanel.SensorsHost.csproj", "{FAA4D06F-1B31-49E4-AE11-7E21FBFE938C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisPanel", "src\IrisPanel\IrisPanel.csproj", "{89AC2778-F5CB-40AA-97D4-B92C9DBB534A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisCli", "tools\IrisCli\IrisCli.csproj", "{E9612EB3-ED09-4054-B328-52E155AE8256}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IrisPanel.Core.Tests", "tests\IrisPanel.Core.Tests\IrisPanel.Core.Tests.csproj", "{80383F76-87B9-4009-BCF4-7300CBDDE226}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{45C6BA02-6590-46B4-B67F-E523E61133A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{45C6BA02-6590-46B4-B67F-E523E61133A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{45C6BA02-6590-46B4-B67F-E523E61133A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{45C6BA02-6590-46B4-B67F-E523E61133A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{07719069-9F0C-4698-937A-0F9F8DDA350B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07719069-9F0C-4698-937A-0F9F8DDA350B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07719069-9F0C-4698-937A-0F9F8DDA350B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07719069-9F0C-4698-937A-0F9F8DDA350B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FAA4D06F-1B31-49E4-AE11-7E21FBFE938C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FAA4D06F-1B31-49E4-AE11-7E21FBFE938C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FAA4D06F-1B31-49E4-AE11-7E21FBFE938C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FAA4D06F-1B31-49E4-AE11-7E21FBFE938C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89AC2778-F5CB-40AA-97D4-B92C9DBB534A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89AC2778-F5CB-40AA-97D4-B92C9DBB534A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89AC2778-F5CB-40AA-97D4-B92C9DBB534A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89AC2778-F5CB-40AA-97D4-B92C9DBB534A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E9612EB3-ED09-4054-B328-52E155AE8256}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E9612EB3-ED09-4054-B328-52E155AE8256}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E9612EB3-ED09-4054-B328-52E155AE8256}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E9612EB3-ED09-4054-B328-52E155AE8256}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80383F76-87B9-4009-BCF4-7300CBDDE226}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80383F76-87B9-4009-BCF4-7300CBDDE226}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80383F76-87B9-4009-BCF4-7300CBDDE226}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80383F76-87B9-4009-BCF4-7300CBDDE226}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B93A1024-05BB-4EC0-B282-D736A16EC5FE}
+	EndGlobalSection
+EndGlobal

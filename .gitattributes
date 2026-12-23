@@ -1,0 +1,8 @@
+# Нормализация переводов строк: в репозитории LF, на рабочем дереве как есть.
+# В репозитории и на рабочем дереве — LF (нормально для git, pwsh и msbuild на Windows).
+* text=auto eol=lf
+*.cs diff=csharp
+*.png binary
+*.mp4 binary
+*.jpg binary
+*.gif binary

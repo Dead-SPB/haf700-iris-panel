@@ -1,0 +1,35 @@
+# Сборка
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+.idea/
+
+# Локальные артефакты запуска приложения
+logs/
+previews/
+settings.local.json
+
+# Runtime-sidecar'ы скачиваются fetch-runtime.ps1 (в git только при явном решении)
+runtime/*.exe
+runtime/*.dll
+
+# Временные файлы
+*.tmp
+*.bak
+Thumbs.db
+
+# evidence/ и tests/media/ намеренно НЕ игнорируются: это подтверждения и ассеты.
+
+# дампы разделов панели (сотни МБ, не для git)
+artifacts/panel-dump/**/*.img
+
+# снятые с панели APK (десятки МБ): нужны для замеров, но не для истории
+evidence/*.apk
+
+# apktool.jar лежит в tools/vendor намеренно: сборка правки APK должна воспроизводиться без сети
+tools/vendor/*.dll
+artifacts/apk-work/
+artifacts/apk/*.apk
+artifacts/panel-dump/*.img

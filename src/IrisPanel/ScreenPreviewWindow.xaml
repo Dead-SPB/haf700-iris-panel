@@ -1,0 +1,46 @@
+<Window x:Class="IrisPanel.App.ScreenPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Текущий экран панели"
+        Height="620" Width="560" MinHeight="480" MinWidth="440"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+      <TextBlock Text="Что сейчас на круглом экране" Style="{StaticResource TitleText}" FontSize="18" />
+      <TextBlock x:Name="Caption" Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                 Text="снимаем экран…" />
+    </StackPanel>
+
+    <!-- кадр 480×480 показываем целиком в круге: ровно то, что видно на корпусе -->
+    <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Ellipse Width="440" Height="440" Fill="{DynamicResource LogBgBrush}"
+               Stroke="{DynamicResource BorderBrush2}" StrokeThickness="1" />
+      <Image x:Name="PreviewImage" Width="436" Height="436" Stretch="Uniform"
+             RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.Clip>
+          <EllipseGeometry Center="218,218" RadiusX="218" RadiusY="218" />
+        </Image.Clip>
+      </Image>
+    </Grid>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+      <Button Content="Снять ещё раз" Style="{StaticResource PrimaryButton}" Padding="12,7"
+              Click="OnSnapshot" />
+      <Button x:Name="AutoButton" Content="обновлять каждые 8 с" Padding="12,7" Margin="10,0,0,0"
+              Click="OnToggleAuto" />
+      <TextBlock x:Name="FilesHint" Style="{StaticResource SubtitleText}" Margin="14,0,0,0"
+                 VerticalAlignment="Center" Text="копии кадров — в папке logs" />
+    </StackPanel>
+
+    <TextBlock Grid.Row="3" Style="{StaticResource SubtitleText}" Margin="0,10,0,0" TextWrapping="Wrap"
+               Text="Яркость подсветки по снимку не проверить: screencap рисует кадр даже при погашенной подсветке — это проверяют глазами." />
+  </Grid>
+</Window>

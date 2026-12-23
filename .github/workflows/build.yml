@@ -1,0 +1,65 @@
+name: build
+
+# What CI proves: the code compiles on a clean machine, 190 tests pass, the source audits are clean,
+# and a self-contained Windows EXE comes out of it. Panel-specific checks (the --* switches, IRIS raw
+# commands) need real hardware and are run by hand — see docs/VERIFYING.md.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+
+      - name: Restore
+        run: dotnet restore IrisPanel.sln
+
+      - name: Build
+        run: dotnet build IrisPanel.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test IrisPanel.sln -c Release --no-build --logger trx
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+
+      - name: Audits (localisation, log strings, themes, PowerShell)
+        run: |
+          python tools/loc_check.py
+          python tools/log_scan.py
+          python tools/theme_check.py
+          python tools/ps1_check.py
+
+  publish-exe:
+    needs: build-test
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+      - name: Publish self-contained single file
+        run: ./tools/publish.ps1 -Version "${{ github.ref_name }}"
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: IRIS-${{ github.ref_name }}
+          path: artifacts/release/IRIS-${{ github.ref_name }}/IRIS.exe

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>IrisPanel.Core</RootNamespace>
+    <AssemblyName>IrisPanel.Core</AssemblyName>
+    <Description>Ядро без UI: протокол порта 9900, транспорт к панели, кодек currentType, карусель, CircleFit, аргументы ffmpeg.</Description>
+  </PropertyGroup>
+
+</Project>

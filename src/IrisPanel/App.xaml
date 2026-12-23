@@ -1,0 +1,18 @@
+<Application x:Class="IrisPanel.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- палитра: это словарь под индексом 0, его подменяет ThemeManager при переключении
+             темы (переключатель в шапке главного окна, просьба человека 18.12 16:19) -->
+        <ResourceDictionary Source="Palette.Dark.xaml" />
+        <!-- тема донора (палитра и стили) — раньше строк, чтобы строки могли на неё ссылаться -->
+        <ResourceDictionary Source="Theme.xaml" />
+        <!-- Все строки интерфейса — только здесь (русский v1, en потом). -->
+        <ResourceDictionary Source="Strings.ru.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

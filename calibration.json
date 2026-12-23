@@ -1,0 +1,17 @@
+{
+  "comment": "Геометрия видимого круга IRIS. Меняется командой `IrisCli calibrate`. Края круга по screencap не видны (фреймбуфер прямоугольный) — значение получает из фото с тест-паттерном (tools/calibration_pattern.py + tools/measure_photo_circle.py).",
+  "center_x": 240,
+  "center_y": 240,
+  "radius": 240,
+  "safe_margin": 12,
+  "rotation_offset_deg": 0,
+  "app_dark_disc_radius": 234,
+  "frame": [
+    480,
+    480
+  ],
+  "source": "photo-pattern EYE 2026-12-13",
+  "note": "радиус стекла 240 = вписанная окружность; диск приложения 234; safe 12 px",
+  "taken_at": "2026-12-14T17:13:36.8025539+03:00",
+  "evidence": "docs/HARDWARE_NOTES.md 2026-12-13"
+}

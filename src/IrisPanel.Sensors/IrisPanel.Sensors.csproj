@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>IrisPanel.Sensors</RootNamespace>
+    <AssemblyName>IrisPanel.Sensors</AssemblyName>
+    <Description>Источник датчиков: ISensorSource + клиенты elevated-хелпера (LibreHardwareMonitor), HWiNFO RemoteHWInfo, demo.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IrisPanel.Core\IrisPanel.Core.csproj" />
+  </ItemGroup>
+
+</Project>

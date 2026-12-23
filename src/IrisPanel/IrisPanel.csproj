@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- иконка в трее делается NotifyIcon из WinForms: дешевле и без сторонних пакетов (M6) -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>IrisPanel.App</RootNamespace>
+    <AssemblyName>IrisPanel</AssemblyName>
+    <Description>WPF-приложение: карусель, импорт медиа, калибровка круга, настройки. Интерфейс — только русский (v1).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IrisPanel.Core\IrisPanel.Core.csproj" />
+    <ProjectReference Include="..\IrisPanel.Sensors\IrisPanel.Sensors.csproj" />
+    <!-- импорт медиа в окне использует готовый конвейер CLI (ShowCommand), а не копию логики (M4/M6) -->
+    <ProjectReference Include="..\..\tools\IrisCli\IrisCli.csproj" />
+  </ItemGroup>
+
+  <!-- Пакеты UI (SkiaSharp, H.NotifyIcon.Wpf) подключаются на M5/M6, чтобы M0-сборка оставалась лёгкой. -->
+
+</Project>

@@ -1,0 +1,366 @@
+<Window x:Class="IrisPanel.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="{DynamicResource App_Title}"
+        Height="930" Width="1450" MinHeight="780" MinWidth="1200"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}"
+        WindowStartupLocation="CenterScreen">
+  <Grid Margin="20">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="3*" MinWidth="620" />
+      <ColumnDefinition Width="14" />
+      <ColumnDefinition Width="2*" MinWidth="420" />
+    </Grid.ColumnDefinitions>
+
+    <!-- ============================ ЛЕВАЯ КОЛОНКА: управление ============================ -->
+    <!-- отступ 18 px справа: иначе полоса прокрутки колонки встаёт впритык к рамкам секций, и
+         «рамки налезают друг на друга» (скриншот человека 18.12 18:41, стрелка в журнал) -->
+    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+      <StackPanel>
+
+          <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="HAF 700 EVO Iris" Style="{StaticResource TitleText}" />
+              <TextBlock Text="экран корпуса: телеметрия, карусель, свои видео — всё в одном приложении"
+                         Style="{StaticResource SubtitleText}" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <!-- язык интерфейса (просьба 17.12) и тема окна (просьба 18.12 16:19). WrapPanel:
+                 вдвоём в одну строку они не влезают при узком окне и иначе обрезались бы. -->
+            <WrapPanel Grid.Column="1" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                <TextBlock x:Name="LangHint" Text="язык интерфейса:" Style="{StaticResource SubtitleText}"
+                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button x:Name="LangRu" Content="RU" Width="40" Height="28" Padding="0" Click="OnLanguage" />
+                <Button x:Name="LangEn" Content="EN" Width="40" Height="28" Padding="0" Margin="4,0,0,0"
+                        Click="OnLanguage" />
+                <Button x:Name="LangDe" Content="DE" Width="40" Height="28" Padding="0" Margin="4,0,0,0"
+                        Click="OnLanguage" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock x:Name="ThemeHint" Text="тема:" Style="{StaticResource SubtitleText}"
+                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button x:Name="ThemeDark" Content="тёмная" Width="74" Height="28" Padding="0"
+                        Click="OnTheme" />
+                <Button x:Name="ThemeLight" Content="светлая" Width="74" Height="28" Padding="0"
+                        Margin="4,0,0,0" Click="OnTheme" />
+                <Button x:Name="ThemeAuto" Content="авто" Width="58" Height="28" Padding="0"
+                        Margin="4,0,0,0" Click="OnTheme" />
+              </StackPanel>
+            </WrapPanel>
+          </Grid>
+
+        <!-- донорский «Device connection»: serial + CONNECTED/DISCONNECTED + Connect/Disconnect -->
+        <GroupBox Header="Подключение панели">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="ADB serial  1234567890ABCDEF" Style="{StaticResource SmallText}" />
+              <TextBlock x:Name="StatusText" Style="{StaticResource SubtitleText}" Margin="0,4,0,0"
+                         TextWrapping="Wrap" Text="сеанс не запущен" />
+            </StackPanel>
+            <TextBlock x:Name="ConnectionState" Grid.Column="1" Text="ОТКЛЮЧЕНО"
+                       Style="{StaticResource StatusBadText}" VerticalAlignment="Center" Margin="12,0,12,0" />
+            <Button x:Name="CheckButton" Grid.Column="2" Content="Проверить" Padding="12,6" Margin="0,0,8,0"
+                    Click="OnCheckPanel" />
+            <!-- починка самого линка, а не сеанса: рядом с «Проверить», а «Отключить» остаётся
+                 последним (правый край — деструктивное действие). Просьба человека 18.12 22:35:
+                 «ебани куда-нить туда кнопулю ребут адб» -->
+            <Button x:Name="RebootAdbButton" Grid.Column="3" Content="Перезапустить ADB" Padding="12,6"
+                    Margin="0,0,8,0" Click="OnRebootAdb"
+                    ToolTip="adb kill-server + adb start-server: когда панель на USB есть, а `adb devices` её не показывает" />
+            <Button x:Name="StopButton" Grid.Column="4" Content="Отключить" Padding="12,6"
+                    Click="OnStop" IsEnabled="False" />
+          </Grid>
+        </GroupBox>
+
+        <!-- донорский «Display»: что показывать и как часто -->
+        <GroupBox Header="Экран">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="90" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Источник:" Style="{StaticResource SmallText}"
+                       VerticalAlignment="Center" />
+            <ComboBox x:Name="SourceBox" Grid.Row="0" Grid.Column="1" Margin="10,0,18,0"
+                      VerticalAlignment="Center" SelectionChanged="OnSourceChanged">
+              <ComboBoxItem Content="composite" IsSelected="True" />
+              <ComboBoxItem Content="hwinfo" />
+              <ComboBoxItem Content="lhm" />
+              <ComboBoxItem Content="demo" />
+            </ComboBox>
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Кто ведёт карусель:" Style="{StaticResource SmallText}"
+                       VerticalAlignment="Center" />
+            <ComboBox x:Name="ModeBox" Grid.Row="0" Grid.Column="3" Margin="10,0,18,0"
+                      VerticalAlignment="Center" SelectionChanged="OnModeChanged">
+              <ComboBoxItem Content="панель сама запрашивает" Tag="Pulled" IsSelected="True" />
+              <ComboBoxItem Content="таймер на компьютере" Tag="Timed" />
+            </ComboBox>
+            <TextBlock Grid.Row="0" Grid.Column="4" Text="Шаг, мс:" Style="{StaticResource SmallText}"
+                       VerticalAlignment="Center" />
+            <TextBox x:Name="IntervalBox" Grid.Row="0" Grid.Column="5" Margin="10,0,0,0"
+                     VerticalAlignment="Center" Text="1000"
+                     LostFocus="OnIntervalApplied" KeyDown="OnIntervalKey" />
+
+            <Button x:Name="StartButton" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                    Content="Подключить и запустить" Style="{StaticResource PrimaryButton}"
+                    Padding="14,8" Margin="0,14,18,0" HorizontalAlignment="Left" Click="OnStart" />
+            <TextBlock x:Name="ApplyHint" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="4"
+                       Style="{StaticResource SubtitleText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Margin="0,14,0,0"
+                       Text="Правленый APK сам шлёт запрос 0x16 раз в секунду — приложение только отвечает. Без правленого APK выбирай «таймер на компьютере»." />
+          </Grid>
+        </GroupBox>
+
+        <!-- донорский «Live dashboard»: карточки метрик, полоса, мин/макс -->
+        <GroupBox Header="Живые показатели">
+          <StackPanel>
+            <ItemsControl x:Name="MetricHost">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="6"
+                          Background="#14FFFFFF" Padding="12,10" Margin="0,0,8,8" Cursor="SizeAll"
+                          ToolTip="перетащите карточку в «Порядок показа» — показатель станет экраном"
+                          PreviewMouseLeftButtonDown="OnMetricCardDown" PreviewMouseMove="OnMetricCardMove">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Title}" Style="{StaticResource MetricTitleText}" />
+                      <TextBlock Text="{Binding ValueText}" Style="{StaticResource MetricValueText}"
+                                 Margin="0,2,0,0" />
+                      <!-- Mode=OneWay обязателен: Value у ProgressBar двусторонний по умолчанию,
+                           и привязка к свойству «только для чтения» роняла окно целиком -->
+                      <ProgressBar Value="{Binding Percent, Mode=OneWay}" Minimum="0" Maximum="100"
+                                   Margin="0,8,0,6" />
+                      <TextBlock Text="{Binding RangeText}" Style="{StaticResource SubtitleText}"
+                                 FontSize="11" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+              <Button Content="Сброс мин/макс" Padding="10,5" Click="OnResetExtrema" />
+              <TextBlock x:Name="SensorStatus" Style="{StaticResource SubtitleText}" Margin="14,0,0,0"
+                         VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </GroupBox>
+
+        <!-- донорский «Display order»: порядок показа -->
+        <GroupBox Header="Порядок показа">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+              <Button x:Name="ShowButton" Content="Показать на экране…" Padding="10,5"
+                      Style="{StaticResource PrimaryButton}" Click="OnShowOnScreen" />
+              <Button Content="Удалить" Padding="10,5" Margin="8,0,0,0" Click="OnRemoveSlot" />
+              <Button x:Name="ImportButton" Content="Импорт медиа…" Padding="10,5" Margin="14,0,0,0"
+                      Click="OnImportMedia" />
+              <Button Content="Сохранить" Padding="10,5" Margin="14,0,0,0" Click="OnSaveSettings" />
+              <CheckBox x:Name="MaskBox" Content="Маска круга" Margin="14,0,0,0" IsChecked="True"
+                        VerticalAlignment="Center" Checked="OnSettingToggled" Unchecked="OnSettingToggled" />
+              <TextBlock x:Name="SlotsHint" Style="{StaticResource SubtitleText}" Margin="14,0,0,0"
+                         VerticalAlignment="Center" Text="порядок: зажми строку и перетащи; двойной клик — настройка" />
+            </StackPanel>
+            <!-- человек просил: «зажать один из № и тем самым вручную задать порядок» -->
+            <DataGrid x:Name="SlotsGrid" CanUserReorderColumns="False" MinHeight="200" MaxHeight="340"
+                      HeadersVisibility="Column" AutoGenerateColumns="False" CanUserAddRows="False"
+                      AllowDrop="True" PreviewMouseLeftButtonDown="OnSlotRowDown"
+                      PreviewMouseMove="OnSlotRowMove" Drop="OnSlotRowDrop"
+                      MouseDoubleClick="OnSlotRowDoubleClick" PreparingCellForEdit="OnPrepareSlotCell">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="40" IsReadOnly="True" />
+                    <!-- метки по-русски: «Sensor/Media/Text» в таблице выглядели сломанными,
+                         а в выпадашке Media и Text казались выключенными -->
+                    <DataGridTemplateColumn Header="тип" Width="96">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding KindLabel}" Style="{StaticResource SmallText}"
+                                     VerticalAlignment="Center" Margin="6,0" />
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                      <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                          <!-- Tag = имя enum, Content подписывает код: так выпадашка не ломается
+                               при смене языка и в ней появились «часы» (слот без датчика) -->
+                          <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding KindTag}">
+                            <ComboBoxItem Content="датчик" Tag="Sensor" />
+                            <ComboBoxItem Content="медиа" Tag="Media" />
+                            <ComboBoxItem Content="текст" Tag="Text" />
+                            <ComboBoxItem Content="часы" Tag="Clock" />
+                          </ComboBox>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="сенсор / файл / текст" Binding="{Binding Ref}" Width="*" />
+                <DataGridTextColumn Header="режим" Width="62"
+                                    Binding="{Binding Mode, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="пауза, с" Width="70"
+                                    Binding="{Binding DwellSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTemplateColumn Header="судьба" Width="130">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding DispositionLabel}" Style="{StaticResource SmallText}"
+                                     VerticalAlignment="Center" Margin="6,0" />
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                      <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                          <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding DispositionTag}">
+                            <ComboBoxItem Content="в карусели" Tag="InCarousel" />
+                            <ComboBoxItem Content="постоянно" Tag="Persistent" />
+                            <ComboBoxItem Content="один раз" Tag="ShowOnce" />
+                            <ComboBoxItem Content="выключено" Tag="Off" />
+                          </ComboBox>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </GroupBox>
+
+        <!-- донорский «Preferences»: поведение на сутки -->
+        <GroupBox Header="Режим работы">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <CheckBox x:Name="AutoRunBox" Content="Автозапуск сеанса при старте" IsChecked="True"
+                        Checked="OnSettingToggled" Unchecked="OnSettingToggled" Margin="0,2" />
+              <CheckBox x:Name="WatchBox" Content="Следить за панелью (перезапускать её приложение)"
+                        IsChecked="True" Checked="OnSettingToggled" Unchecked="OnSettingToggled" Margin="0,2" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <CheckBox x:Name="TrayBox" Content="Закрывать в трей" IsChecked="True"
+                        Checked="OnSettingToggled" Unchecked="OnSettingToggled" Margin="0,2" />
+              <CheckBox x:Name="WinStartBox" Content="Запускать с Windows"
+                        Checked="OnWindowsStartToggled" Unchecked="OnWindowsStartToggled" Margin="0,2" />
+              <!-- галка рядом с «Закрывать в трей»: обе про трей; старт без окна (просьба человека
+                   18.12 22:50) -->
+              <CheckBox x:Name="StartTrayBox" Content="Запускать свёрнутым в трей"
+                        Checked="OnSettingToggled" Unchecked="OnSettingToggled" Margin="0,2" />
+            </StackPanel>
+          </Grid>
+        </GroupBox>
+
+        <TextBlock x:Name="AutostartHint" Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                   Margin="0,0,0,10" />
+
+        <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="«Постоянно» живыми кадрами не перезаписывается — так ассет переживает перезапуск панели. Импорт медиа переготавливает файл под круг 480×480 и не создаёт дублей." />
+      </StackPanel>
+    </ScrollViewer>
+
+    <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch"
+                  Background="{DynamicResource BorderBrush2}" />
+
+    <!-- ============================ ПРАВАЯ КОЛОНКА: экран и журнал ============================
+         Колонка прокручивается целиком: секций стало больше (появился список медиа), и журнал
+         переставал влезать в окно без ползунка. -->
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="6,0,18,0">
+      <StackPanel>
+      <!-- По просьбе человека: вместо постоянной плитки с предпросмотром — кнопка, открывающая
+           отдельное окно с текущим экраном. Главное окно от этого компакнее, а кадр в окне
+           крупнее (436 px против 256) и adb не дёргается, когда смотреть не нужно. -->
+      <GroupBox DockPanel.Dock="Top" Header="Экран сейчас">
+        <StackPanel>
+          <TextBlock x:Name="PreviewCaption" Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                     Text="предпросмотр не открывали" />
+          <!-- WrapPanel, а не StackPanel: в правой колонке четыре кнопки не помещаются, и
+               «Кольца и циферблат…» обрезалась по правому краю (замер 17.12 20:19, снимок
+               релиза evidence/2026-12-17_RELEASE_snap.png). Теперь уходят на вторую строку. -->
+          <WrapPanel Margin="0,10,0,0">
+            <Button x:Name="PreviewButton" Content="Показать текущий экран"
+                    Style="{StaticResource PrimaryButton}" Padding="12,7" Margin="0,0,10,6"
+                    Click="OnOpenScreenPreview" />
+            <Button Content="Вернуть как было" Padding="12,7" Margin="0,0,10,6" Click="OnRestore" />
+            <Button Content="APK панели…" Padding="12,7" Margin="0,0,10,6" Click="OnOpenApkWindow" />
+            <Button Content="Кольца и циферблат…" Padding="12,7" Margin="0,0,10,6"
+                    Click="OnOpenDialArtWindow" />
+          </WrapPanel>
+          <!-- ручной яркости подсветки (команда 0xFA) в окне больше нет: 18.12 20:25 человек сказал
+               «яркость не робит — удаляй её нахуй». Команда осталась в протоколе (IrisFrame) и
+               доступна через IrisCli raw, если захочется играть; яркостью заведует стковая политика. -->
+        </StackPanel>
+      </GroupBox>
+
+      <GroupBox DockPanel.Dock="Top" Header="Датчики">
+        <TextBlock x:Name="SourceStatus" Style="{StaticResource SmallText}" TextWrapping="Wrap"
+                   Text="сеанс не запущен" />
+      </GroupBox>
+
+      <!-- что лежит на панели: старые ролики мешают, их надо уметь вычистить -->
+      <GroupBox DockPanel.Dock="Top" Header="Медиа на панели">
+        <DockPanel>
+          <!-- WrapPanel: в узкой правой колонке три кнопки впритык, а в EN/DE подписи длиннее -->
+          <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button Content="Обновить" Padding="10,5" Margin="0,0,8,4" Click="OnRefreshMedia" />
+            <Button x:Name="DeleteMediaButton" Content="Удалить отмеченное" Padding="10,5" Margin="0,0,8,4"
+                    Click="OnDeleteMedia" />
+            <Button Content="Удалить старьё" Padding="10,5" Margin="0,0,8,4" Click="OnDeleteJunk" />
+          </WrapPanel>
+          <TextBlock x:Name="MediaHint" DockPanel.Dock="Top" Style="{StaticResource SubtitleText}"
+                     TextWrapping="Wrap" Margin="0,0,0,6"
+                     Text="отметь галочкой, что удалить; играющий файл не удаляется" />
+          <DataGrid x:Name="MediaGrid" MinHeight="120" MaxHeight="180" CanUserReorderColumns="False"
+                    AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column">
+            <DataGrid.Columns>
+              <DataGridCheckBoxColumn Header="удалить" Binding="{Binding Marked}" Width="58" />
+              <DataGridTextColumn Header="файл" Binding="{Binding Name}" Width="*" IsReadOnly="True" />
+              <DataGridTextColumn Header="размер" Binding="{Binding SizeText}" Width="76" IsReadOnly="True" />
+              <DataGridTextColumn Header="что это" Binding="{Binding StatusText}" Width="120" IsReadOnly="True" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </GroupBox>
+
+      <GroupBox Header="Журнал">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="Открыть папку журнала" Padding="10,5" Click="OnOpenLogFolder" />
+            <TextBlock x:Name="LogHint" Style="{StaticResource SubtitleText}" Margin="12,0,0,0"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+          <!-- фон журнала отдельный (log_bg у донора), иначе журнал сливается с секцией -->
+          <!-- своей рамки у блока журнала нет: рамка группы уже есть, а вторая линия плюс
+               полоса прокрутки колонки сливались в «налезание» рамок (18.12 18:41) -->
+          <Border Background="{DynamicResource LogBgBrush}" BorderBrush="{DynamicResource BorderBrush2}"
+                  BorderThickness="0" CornerRadius="4" Padding="10,8">
+            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" MinHeight="200"
+                          MaxHeight="420">
+              <ItemsControl x:Name="LogList" FontFamily="Consolas" FontSize="12" />
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </GroupBox>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

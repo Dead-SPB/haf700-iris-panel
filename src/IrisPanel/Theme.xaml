@@ -1,0 +1,548 @@
+<!--
+  Тема окна IRIS Panel — визуальный язык донора pol4rfuchs/HAF700_EVO_Iris_LCD_control (theme.py).
+  Здесь ТОЛЬКО стили; цвета и кисти — в Palette.Dark.xaml и Palette.Light.xaml (одинаковые ключи,
+  за совпадением следит python tools/theme_check.py). На кисти стили ссылаются через
+  DynamicResource: StaticResource связывается один раз при разборе словаря, и после подмены
+  палитры интерфейс остался бы тёмным (проверено на живой смене темы 18.12).
+  Шрифты — Segoe UI, как у донора
+  (Title 20 bold, MetricValue 17 bold, MetricTitle 9 bold, разделы 10 bold, журнал Consolas 9).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:app="clr-namespace:IrisPanel.App">
+
+  <!-- палитра — в Palette.Dark.xaml и Palette.Light.xaml -->
+  <!-- подпись выбранного пункта в поле комбобокса (см. ComboTextConverter.cs) -->
+  <app:ComboTextConverter x:Key="ComboText" />
+
+  <!-- текстовые роли, как стили у донора -->
+  <Style x:Key="TitleText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+  <Style x:Key="SubtitleText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}" />
+  </Style>
+  <Style x:Key="SectionTitleText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+  <Style x:Key="MetricTitleText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource MetricTitleBrush}" />
+  </Style>
+  <Style x:Key="MetricValueText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+  <Style x:Key="StatusOkText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource OkBrush}" />
+  </Style>
+  <Style x:Key="StatusBadText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
+  </Style>
+  <Style x:Key="SmallText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+
+  <!-- секция = донорский LabelFrame: рамка с заголовком, врезанным в верхнюю границу -->
+  <Style TargetType="GroupBox">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Margin" Value="0,0,0,14" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="GroupBox">
+          <Grid>
+            <!-- контент ВНУТРИ рамки: раньше ContentPresenter сидел в Grid рядом с рамкой, у которой
+                 Margin="0,9,0,0", и его отступ 20 считался от верха Grid (там плашка заголовка).
+                 До самой рамки оставалось 11 px — рамка секции и рамка карточки/списка читались как
+                 двойная линия («рамки всё ещё налезают», скриншот человека 18.12 21:07, стрелка в
+                 «Живые показатели»). Теперь отступ меряется от рамки: 18 px сверху, 14 по бокам. -->
+            <Border BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="6"
+                    Background="{DynamicResource HairlineBrush}" Margin="0,9,0,0">
+              <ContentPresenter Margin="14,18,14,12" />
+            </Border>
+            <!-- Плашка заголовка: height задаём явно. Без этого ContentPresenter внутри растягивается
+                 на всю высоту секции, и плашка красит тёмную колонку по левому краю контента
+                 (замечено человеком 16.12: «видишь непонятную тёмную колонку?»). -->
+            <Border Background="{DynamicResource BgBrush}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Height="24" Padding="8,0,8,0" Margin="12,0,0,0">
+              <ContentPresenter ContentSource="Header"
+                                TextElement.FontFamily="Segoe UI"
+                                TextElement.FontSize="13"
+                                TextElement.FontWeight="Bold"
+                                TextElement.Foreground="{DynamicResource FgBrush}" />
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- кнопки -->
+  <Style TargetType="Button">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                  CornerRadius="5" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{DynamicResource ButtonActiveBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{DynamicResource BorderBrush2}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <!-- выключенная кнопка должна считаться глазами, а не угадываться: раньше она
+                   становилась цвета фона (растворялась), а выключенная акцентная — обычной серой
+                   кнопкой, то есть неотличимо от включённой (кнопка «Ring & Hintergrund anwenden»
+                   в немецком окне «Was auf dem Bildschirm zeigen», снимок 18.12 18:22) -->
+              <Setter TargetName="b" Property="Opacity" Value="0.4" />
+              <Setter Property="Foreground" Value="{DynamicResource DisabledFgBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                  CornerRadius="5" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="b" Property="Opacity" Value="0.4" />
+              <Setter Property="Foreground" Value="{DynamicResource DisabledFgBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- поля, чекбоксы, комбоксы, полоса -->
+  <Style TargetType="TextBox">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="1" CornerRadius="4">
+            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="LogBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource LogFgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource LogBgBrush}" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  </Style>
+  <Style TargetType="CheckBox">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+  </Style>
+  <!--
+    ComboBox: штатный шаблон Aero игнорирует Background/Foreground — в тёмной теме получался
+    светлый квадрат без текста. Поэтому свой шаблон: поле field, стрелка button, выпадающий список
+    тёмный (как style.map("TCombobox", ...) у донора).
+  -->
+  <Style TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton x:Name="tb" Focusable="False" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border x:Name="bd" Background="{DynamicResource FieldBrush}"
+                          BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="4">
+                    <Path x:Name="arrow" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                          Data="M 0 0 L 8 0 L 4 5 Z" Fill="{DynamicResource SubtleBrush}" />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <!-- ПОЛНОЕ Binding, а не TemplateBinding: с TemplateBinding поле выбора отстаёт на один
+                 щелчок — замер 18.12 21:20 (dev, те же исходники, что и v0.0.42): после клика «demo»
+                 сеанс уже идёт на demo («источник: demo; значений 10»), а в поле подписано «hwinfo».
+                 Человек видел то же самое: «выбрано hwinfo, но по-прежнему показывает composite». -->
+            <!-- ПОЛЕ = текст, а не сам элемент списка: контейнер кочует между всплывающим списком
+                 и полем, из-за чего поле не перерисовывалось и отстаёт (замер 18.12 21:25: сеанс
+                 ведёт hwinfo, в поле подписано demo; человек: «выбрано hwinfo, но по-прежнему
+                 показывает composite»). -->
+            <TextBlock x:Name="sel" IsHitTestVisible="False" Margin="9,0,26,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis">
+              <!-- две ноги привязки: SelectedItem ловит смену выбора, SelectedItem.Content — смену
+                   подписи пункта (её подменяет Loc при смене языка) -->
+              <TextBlock.Text>
+                <MultiBinding Converter="{StaticResource ComboText}">
+                  <Binding Path="SelectedItem" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="SelectedItem.Content" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+            <!-- у RefBox в SlotEditDialog стоит IsEditable=True, а поля ввода в шаблоне не было —
+                 набрать текст руками было нельзя вообще -->
+            <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" Margin="9,0,26,0"
+                     VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                     Foreground="{DynamicResource FgBrush}" CaretBrush="{DynamicResource FgBrush}"
+                     IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                   Focusable="False" PopupAnimation="Fade">
+              <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush2}"
+                      BorderThickness="1" CornerRadius="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                <ScrollViewer MaxHeight="260">
+                  <ItemsPresenter />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource DisabledFgBrush}" />
+            </Trigger>
+            <Trigger Property="IsEditable" Value="True">
+              <Setter TargetName="sel" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="b" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!--
+    ProgressBar: штатный шаблон WPF рисует «стеклянную» полосу с анимированным бликом — в
+    статичном рендере и в тёмной теме заполнение выглядело узким огрызком даже при 95 %.
+    Минимальный шаблон с PART_Track/PART_Indicator: сам ProgressBar считает ширину индикатора.
+  -->
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <!-- дорожка — светлая борозда, а не тёмная дыра: на фоне карточки (#2b2d30 + 8% белого)
+         штатная FieldBrush смотрелась как тёмная полоса, а вереница дорожек через карточки
+         читалась как «непонятная тёмная колонка» (замечание человека 16.12) -->
+    <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
+    <Setter Property="BorderBrush" Value="{x:Null}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Grid>
+              <!-- Дорожка и индикатор в одном контейнере: раньше индикатор рисовался поверх
+                   границы дорожки, и на 100 % справа торчал квадратный «хвост» (просьба человека
+                   от 16.12 — артефакт на скриншоте). ClipToBounds по скруглению дорожки лечит это. -->
+              <Border x:Name="PART_Track" Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" />
+              <Border CornerRadius="3" ClipToBounds="True">
+                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}"
+                        HorizontalAlignment="Left" />
+              </Border>
+            </Grid>
+          </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- таблица карусели -->
+  <Style TargetType="DataGrid">
+    <Setter Property="Background" Value="{DynamicResource BgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <!-- своей рамки у таблицы нет: таблицы стоят внутри рамок секций, и вторая линия впритык
+         читалась как «рамки налезают друг на друга» (скриншот человека 18.12 18:41). Сетку
+         по-прежнему ограничивают заголовки и горизонтальные линии. -->
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="RowBackground" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="AlternatingRowBackground" Value="{DynamicResource AltRowBrush}" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="RowHeaderWidth" Value="0" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="AutoGenerateColumns" Value="False" />
+    <Setter Property="CanUserAddRows" Value="False" />
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MetricTitleBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
+  </Style>
+  <Style TargetType="DataGridCell">
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,3" />
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+  </Style>
+
+  <!-- ListBox в теме отсутствовал вовсе: список картинок в окне «Кольца и циферблат» рисовал
+       белое пятно внутри тёмного окна (фото человека 18.12 16:02, разбор пикселей снимка:
+       фон строк = (255,255,255) при теме bg #1E1F22). Тот же контраст, что у DataGrid:
+       поле Field, строки Fg, наведение Button, выбор Accent с тёмным текстом. -->
+  <Style TargetType="ListBox">
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="bd" Background="{TemplateBinding Background}"
+                  BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,0,0,1"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource ButtonBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Slider: системный шаблон рисует светло-серую дорожку и белую ручку — на тёмном окне это
+       те же светлые артефакты, что и нетемизированный ListBox (снимок окна 18.12 16:07).
+       Свой шаблон: тёмная дорожка, синяя заполненная часть до ручки, круглая акцентная ручка.
+       Все ползунки в программе горизонтальные; для вертикального возвращаем системный шаблон. -->
+  <Style TargetType="Slider">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid Height="20" Background="Transparent" VerticalAlignment="Center">
+            <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                    Background="{DynamicResource ButtonBrush}" />
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                  <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                      <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                              Background="{DynamicResource AccentBrush}" />
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False" Opacity="0">
+                  <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                      <Border Height="12" Background="#01000000" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Width="14" Height="14" Cursor="Hand">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid>
+                        <Ellipse x:Name="halo" Fill="Transparent" />
+                        <Ellipse x:Name="knob" Width="12" Height="12" Fill="{DynamicResource AccentBrush}" />
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="halo" Property="Fill" Value="{DynamicResource AccentHaloBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                          <Setter TargetName="knob" Property="Fill" Value="{DynamicResource ThumbHoverBrush}" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Template" Value="{x:Null}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- ================= прокрутка =================
+       Системный ScrollBar рисует дорожку #cdcdcd (замер по снимку окна 2026-12-16) — на тёмном фоне
+       это светлая полоса-артефакт, её видно и у журнала, и у таблицы, и у правой колонки. Своё
+       устройство: тёмная дорожка, тёмный закруглённый ползунок, стрелок нет (белые квадратики Aero
+       на тёмном фоне выглядят чужеродно. -->
+  <ControlTemplate x:Key="PageRepeatTemplate" TargetType="RepeatButton">
+    <Border Background="Transparent" />
+  </ControlTemplate>
+
+  <!-- Thumb именуем ключом, а не стилем по умолчанию: иначе он приклеился бы и к
+       ручкам изменения ширины столбцов в шапке таблицы. -->
+  <Style x:Key="ScrollThumb" TargetType="Thumb">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="grip" Background="{DynamicResource ThumbBrush}" CornerRadius="5" Margin="3,4" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="grip" Property="Background" Value="{DynamicResource ThumbHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="grip" Property="Background" Value="{DynamicResource ThumbDisabledBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type ScrollBar}">
+    <Setter Property="Background" Value="{DynamicResource TroughBrush}" />
+    <Setter Property="Width" Value="12" />
+    <Setter Property="MinWidth" Value="12" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ScrollBar}">
+          <Grid Background="{TemplateBinding Background}">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"
+                              Template="{StaticResource PageRepeatTemplate}" />
+              </Track.DecreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource ScrollThumb}" />
+              </Track.Thumb>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"
+                              Template="{StaticResource PageRepeatTemplate}" />
+              </Track.IncreaseRepeatButton>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+              <Setter Property="Width" Value="Auto" />
+              <Setter Property="Height" Value="12" />
+              <Setter Property="MinHeight" Value="12" />
+              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

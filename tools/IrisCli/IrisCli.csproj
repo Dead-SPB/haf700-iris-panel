@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>IrisCli</RootNamespace>
+    <AssemblyName>IrisCli</AssemblyName>
+    <Description>CLI-спайки: info, raw-frame, show, screenshot, calibrate, restore. Главный инструмент проверки знания о панели.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IrisPanel.Core\IrisPanel.Core.csproj" />
+    <ProjectReference Include="..\..\src\IrisPanel.Sensors\IrisPanel.Sensors.csproj" />
+  </ItemGroup>
+
+</Project>

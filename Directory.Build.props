@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SuppressNETCoreSdkPreviewMessage>true</SuppressNETCoreSdkPreviewMessage>
+    <!-- SDK на машине может быть новее (11.x); целевой TFM фиксируем net8.0 (§3 PROMPT.md) -->
+    <TargetFrameworkVersionNote>net8.0 — LTS, утверждено пользователем 2026-12-13</TargetFrameworkVersionNote>
+    <Deterministic>true</Deterministic>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Company>CM IRIS LCD project</Company>
+    <Product>IRIS Panel</Product>
+    <Version>0.0.4</Version>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

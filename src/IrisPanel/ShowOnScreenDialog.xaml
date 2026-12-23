@@ -1,0 +1,200 @@
+<Window x:Class="IrisPanel.App.ShowOnScreenDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Что показать на экране"
+        Height="760" Width="1040" MinHeight="600" MinWidth="900"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+      <TextBlock Text="Что показать на экране" Style="{StaticResource TitleText}" FontSize="18" />
+      <TextBlock Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                 Text="Выбери, что показывать. «Только этот экран» выключает карусель: на стекле остаётся один экран и больше никуда не переключается. «Добавить в карусель» ставит показ в порядок." />
+    </StackPanel>
+
+    <GroupBox Grid.Row="1" Header="Варианты">
+      <DockPanel>
+        <TextBlock x:Name="EmptyHint" DockPanel.Dock="Top" Style="{StaticResource SubtitleText}"
+                   Visibility="Collapsed" Margin="0,0,0,6"
+                   Text="Ни датчиков, ни роликов сейчас нет — запусти сеанс (кнопка «Подключить и запустить») или импортируй видео." />
+        <TextBox x:Name="TextBox" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed"
+                 MaxLength="40" TextChanged="OnTextChanged" />
+        <TextBlock x:Name="TextHint" DockPanel.Dock="Bottom" Style="{StaticResource SubtitleText}"
+                   Margin="0,2,0,6" Visibility="Collapsed"
+                   Text="До 40 латинских символов; длинные надписи панель прокручивает." />
+        <ListBox x:Name="Things" BorderThickness="0" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectionChanged="OnPick">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="2,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                  <TextBlock Text="{Binding Title}" Style="{StaticResource SmallText}" FontWeight="Bold" />
+                  <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SubtitleText}" FontSize="11" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Badge}" Style="{StaticResource SubtitleText}"
+                           FontSize="11" VerticalAlignment="Center" Margin="12,0,4,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </GroupBox>
+
+    <!-- оформление: человек просил раздельный выбор цвета текста, кольца и фона
+         («сейчас фон всегда чёрный, а меняется цвет кольца») -->
+    <GroupBox Grid.Row="2" Header="Как оформить" Margin="0,12,0,0">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="118" />
+            <ColumnDefinition Width="184" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="82" />
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="184" />
+          </Grid.ColumnDefinitions>
+
+          <TextBlock Grid.Column="0" Text="Цвет текста:" Style="{StaticResource SmallText}"
+                     VerticalAlignment="Center" />
+          <Button x:Name="TextColorButton" Grid.Column="1" HorizontalContentAlignment="Left"
+                  Padding="6,4" Click="OnPickTextColor">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="TextColorChip" Width="18" Height="18" CornerRadius="3"
+                      BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" />
+              <TextBlock x:Name="TextColorName" Text="белый" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <TextBlock Grid.Column="3" Text="Кольцо:" Style="{StaticResource SmallText}"
+                     VerticalAlignment="Center" />
+          <ComboBox x:Name="RingStyle" Grid.Column="4" SelectionChanged="OnRingStyleChanged">
+            <ComboBoxItem Content="как в прошивке" Tag="stock" IsSelected="True" />
+            <ComboBoxItem Content="одним цветом" Tag="solid" />
+            <ComboBoxItem Content="два цвета, плавный переход" Tag="gradient" />
+            <ComboBoxItem Content="переливается всеми цветами" Tag="rainbow" />
+            <ComboBoxItem Content="шкала: полный круг с затемнением" Tag="sector" />
+          </ComboBox>
+
+          <TextBlock x:Name="RingColorLabel" Grid.Column="6" Text="Цвет кольца:" IsEnabled="False"
+                     Style="{StaticResource SmallText}" VerticalAlignment="Center" />
+          <Button x:Name="RingColorButton" Grid.Column="7" HorizontalContentAlignment="Left"
+                  Padding="6,4" IsEnabled="False" Click="OnPickRingColor">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="RingColorChip" Width="18" Height="18" CornerRadius="3"
+                      BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" />
+              <TextBlock x:Name="RingColorName" Text="циан" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <Grid Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="118" />
+            <ColumnDefinition Width="184" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="82" />
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="184" />
+          </Grid.ColumnDefinitions>
+
+          <TextBlock Grid.Column="0" Text="Фон за цифрами:" Style="{StaticResource SmallText}"
+                     VerticalAlignment="Center" TextWrapping="Wrap" />
+          <ComboBox x:Name="BackgroundKind" Grid.Column="1" SelectionChanged="OnBackgroundKindChanged">
+            <!-- маска-диск: панель красит её ЧЁРНЫМ сама, из картинки берётся только форма и
+                 прозрачность (доказано 16.12: перекраска маски в красный на стекле не дала ничего).
+                 Поэтому фон можно только просветить — тогда за цифрами видно полотно кольца. -->
+            <ComboBoxItem Content="чёрный, как у прошивки" Tag="stock" IsSelected="True" />
+            <ComboBoxItem Content="свой цвет" Tag="solid" />
+            <ComboBoxItem Content="дымка — за цифрами видно кольцо" Tag="veil" />
+            <ComboBoxItem Content="сильная дымка — фон = цвет кольца" Tag="veil2" />
+          </ComboBox>
+
+          <TextBlock x:Name="RingColor2Label" Grid.Column="3" Text="второй цвет:"
+                     IsEnabled="False" Style="{StaticResource SmallText}" VerticalAlignment="Center"
+                     TextWrapping="Wrap" Visibility="Collapsed" />
+          <Button x:Name="RingColor2Button" Grid.Column="4" HorizontalContentAlignment="Left"
+                  Padding="6,4" Visibility="Collapsed" Click="OnPickRingColor2" Width="236"
+                  HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="RingColor2Chip" Width="18" Height="18" CornerRadius="3"
+                      BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" />
+              <TextBlock x:Name="RingColor2Name" Text="малиновый" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <TextBlock x:Name="BgColorLabel" Grid.Column="6" Text="Цвет фона:" IsEnabled="False"
+                     Style="{StaticResource SmallText}" VerticalAlignment="Center" />
+          <Button x:Name="BgColorButton" Grid.Column="7" HorizontalContentAlignment="Left"
+                  Padding="6,4" IsEnabled="False" Click="OnPickBgColor">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="BgColorChip" Width="18" Height="18" CornerRadius="3"
+                      BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" />
+              <TextBlock x:Name="BgColorName" Text="красный" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <Grid Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="118" />
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Text="Вращение кольца:" Style="{StaticResource SmallText}"
+                     VerticalAlignment="Center" TextWrapping="Wrap" />
+          <ComboBox x:Name="Ring" Grid.Column="1" />
+          <TextBlock Grid.Column="3" Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                     VerticalAlignment="Center"
+                     Text="скорость зависит от значения (пороги); «не вращать» — кольцо стоит на месте" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+          <CheckBox x:Name="TintWholeScreen" Content="закрасить весь экран сплошным цветом (перекроет и кольцо, и фон)"
+                    VerticalAlignment="Center" Checked="OnTintToggled" Unchecked="OnTintToggled" />
+          <Button x:Name="ApplyRingButton" Content="Применить кольцо и фон на панели" Padding="10,6"
+                  Margin="18,0,0,0" IsEnabled="False" Click="OnApplyRingStyle" />
+        </StackPanel>
+
+        <TextBlock x:Name="StyleHint" Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                   Margin="0,10,0,0"
+                   Text="Цвет текста панель берёт из кадра — меняется сразу. Кольцо и фон — это картинки внутри приложения панели: их пересборка и установка занимают 2–3 минуты и перегружают панель. Порядок показа и цвета текста можно менять хоть каждый день, кольцо — реже." />
+      </StackPanel>
+    </GroupBox>
+
+    <GroupBox Grid.Row="3" Header="Сколько времени показывать" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal">
+        <ComboBox x:Name="Dwell" Width="150" />
+        <TextBlock Style="{StaticResource SubtitleText}" Margin="12,0,0,0" VerticalAlignment="Center"
+                   Text="минимум 5 с — чаще панель не переключают" />
+      </StackPanel>
+    </GroupBox>
+
+    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,16,0,0">
+      <Button x:Name="SingleButton" Content="Только этот экран (без карусели)"
+              Style="{StaticResource PrimaryButton}" Padding="14,8" Click="OnPickSingle" />
+      <Button x:Name="AddButton" Content="Добавить в карусель" Padding="14,8" Margin="12,0,0,0"
+              Click="OnPickCarousel" />
+      <Button Content="Отмена" Padding="14,8" Margin="24,0,0,0" IsCancel="True" />
+      <TextBlock x:Name="Error" Style="{StaticResource StatusBadText}" Margin="18,0,0,0"
+                 VerticalAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+  </Grid>
+</Window>

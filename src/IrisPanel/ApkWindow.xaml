@@ -1,0 +1,62 @@
+<Window x:Class="IrisPanel.App.ApkWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="APK панели (MagicBox)"
+        Height="700" Width="900" MinHeight="560" MinWidth="760"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+      <TextBlock Text="Прошивка экрана: бэкап и установка" Style="{StaticResource TitleText}" FontSize="18" />
+      <TextBlock Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                 Text="Приложение экрана — системный APK на панели. Перед любой установкой снимите бэкап: если панель перестанет стартовать, этим же окном всё возвращается. Установка и откат перегружают панель (первый запуск после замены — 2–3 минуты)." />
+    </StackPanel>
+
+    <GroupBox Grid.Row="1" Header="Что сейчас на панели">
+      <StackPanel>
+        <TextBlock x:Name="InstalledInfo" Style="{StaticResource SmallText}" TextWrapping="Wrap"
+                   Text="нажмите «Обновить сведения»" />
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+          <Button Content="Обновить сведения" Padding="12,7" Click="OnRefresh" />
+          <Button x:Name="BackupButton" Content="Снять бэкап с панели" Style="{StaticResource PrimaryButton}"
+                  Padding="12,7" Margin="12,0,0,0" Click="OnBackup" />
+          <TextBlock x:Name="BackupHint" Style="{StaticResource SubtitleText}" Margin="14,0,0,0"
+                     VerticalAlignment="Center" Text="копии складываются в apk-backup рядом с программой" />
+        </StackPanel>
+      </StackPanel>
+    </GroupBox>
+
+    <GroupBox Grid.Row="2" Header="Что установить" Margin="0,12,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <ComboBox x:Name="PackageBox" Grid.Column="0" VerticalAlignment="Center" Margin="0,4" />
+        <Button x:Name="InstallButton" Grid.Column="1" Content="Установить выбранное"
+                Style="{StaticResource PrimaryButton}" Padding="12,7" Margin="12,4,0,4" Click="OnInstall" />
+        <Button Grid.Column="2" Content="Открыть папку копий" Padding="12,7" Margin="10,4,0,4"
+                Click="OnOpenFolder" />
+      </Grid>
+    </GroupBox>
+
+    <Border Grid.Row="3" Margin="0,12,0,0" Background="{DynamicResource LogBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="4" Padding="10,8">
+      <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="LogList" FontFamily="Consolas" FontSize="12" />
+      </ScrollViewer>
+    </Border>
+
+    <TextBlock x:Name="Status" Grid.Row="4" Style="{StaticResource SubtitleText}" Margin="0,10,0,0"
+               TextWrapping="Wrap" Text="панель во время установки сама перезагрузится; экран может быть чёрным 2–3 минуты" />
+  </Grid>
+</Window>

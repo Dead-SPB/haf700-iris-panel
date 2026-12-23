@@ -1,0 +1,18 @@
+[
+    {
+        "file":  "landscape.jpg",
+        "checks":  "cover: кроп по вертикали; contain: полосы сверху/снизу",
+        "source":  "https://commons.wikimedia.org/wiki/File:File:Oolah_Valley_(16089307144).jpg",
+        "full":  "https://upload.wikimedia.org/wikipedia/commons/6/63/Oolah_Valley_%2816089307144%29.jpg?utm_source=commons.wikimedia.org\u0026utm_campaign=imageinfo\u0026utm_content=original",
+        "author":  "National Park Service, Alaska Region",
+        "license":  "Public domain"
+    },
+    {
+        "file":  "anim.gif",
+        "checks":  "анимация → 25 fps, зацикливание",
+        "source":  "https://commons.wikimedia.org/wiki/File:File:Ajax-loader-dark.gif",
+        "full":  "https://upload.wikimedia.org/wikipedia/commons/1/1b/Ajax-loader-dark.gif?utm_source=commons.wikimedia.org\u0026utm_campaign=imageinfo\u0026utm_content=original",
+        "author":  "ajaxload.info",
+        "license":  "CC0"
+    }
+]

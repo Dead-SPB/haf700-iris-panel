@@ -1,0 +1,64 @@
+<!--
+  Тёмная палитра — визуальный язык донора pol4rfuchs/HAF700_EVO_Iris_LCD_control (theme.py, DARK):
+  bg #1e1f22, fg #e6e6e6, field #2b2d30, button #3a3d41 / #4a4e53, border #44474b, accent #4c9eff,
+  ok #4cc27a, bad #ff6b6b, log #16171a / #d8dadd, subtle #9aa0a6, metric_title #b8bdc2.
+  Ключи ДОЛЖНЫ совпадать с Palette.Light.xaml — за этим следит python tools/theme_check.py.
+  Всё, что раньше было hex-литералом внутри стилей (#0B0D10 текст на акценте, #7A7F85 неактивное,
+  #24262A чётные строки таблицы, дорожка и ручки прокрутки/ползунка), вынесено сюда ключами:
+  иначе светлая тема молча наследовала бы тёмные детали.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Color x:Key="Bg">#1E1F22</Color>
+  <Color x:Key="FgColor">#E6E6E6</Color>
+  <Color x:Key="FieldColor">#2B2D30</Color>
+  <Color x:Key="ButtonColor">#3A3D41</Color>
+  <Color x:Key="ButtonActive">#4A4E53</Color>
+  <Color x:Key="BorderColor">#44474B</Color>
+  <Color x:Key="AccentColor">#4C9EFF</Color>
+  <Color x:Key="OkColor">#4CC27A</Color>
+  <Color x:Key="BadColor">#FF6B6B</Color>
+  <Color x:Key="SubtleColor">#9AA0A6</Color>
+  <Color x:Key="MetricTitleColor">#B8BDC2</Color>
+  <Color x:Key="LogBg">#16171A</Color>
+  <Color x:Key="LogFg">#D8DADD</Color>
+
+  <!-- детали, которые раньше были литерами в стилях -->
+  <Color x:Key="OnAccent">#0B0D10</Color>       <!-- текст на акцентной подложке -->
+  <Color x:Key="AccentHover">#6FB2FF</Color>
+  <Color x:Key="AccentHalo">#334C9EFF</Color>   <!-- подсветка вокруг ручки ползунка -->
+  <Color x:Key="DisabledFg">#7A7F85</Color>
+  <Color x:Key="Hairline">#0FFFFFFF</Color>     <!-- тонкая линия под заголовком секции -->
+  <Color x:Key="ProgressTrack">#24FFFFFF</Color>
+  <Color x:Key="AltRow">#24262A</Color>         <!-- чётные строки таблицы -->
+  <Color x:Key="Trough">#26272A</Color>         <!-- дорожка прокрутки -->
+  <Color x:Key="Thumb">#4A4E53</Color>
+  <Color x:Key="ThumbHover">#5A6068</Color>
+  <Color x:Key="ThumbDisabled">#333538</Color>
+
+  <SolidColorBrush x:Key="BgBrush" Color="{StaticResource Bg}" />
+  <SolidColorBrush x:Key="FgBrush" Color="{StaticResource FgColor}" />
+  <SolidColorBrush x:Key="FieldBrush" Color="{StaticResource FieldColor}" />
+  <SolidColorBrush x:Key="ButtonBrush" Color="{StaticResource ButtonColor}" />
+  <SolidColorBrush x:Key="ButtonActiveBrush" Color="{StaticResource ButtonActive}" />
+  <SolidColorBrush x:Key="BorderBrush2" Color="{StaticResource BorderColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="OkBrush" Color="{StaticResource OkColor}" />
+  <SolidColorBrush x:Key="BadBrush" Color="{StaticResource BadColor}" />
+  <SolidColorBrush x:Key="SubtleBrush" Color="{StaticResource SubtleColor}" />
+  <SolidColorBrush x:Key="MetricTitleBrush" Color="{StaticResource MetricTitleColor}" />
+  <SolidColorBrush x:Key="LogBgBrush" Color="{StaticResource LogBg}" />
+  <SolidColorBrush x:Key="LogFgBrush" Color="{StaticResource LogFg}" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource OnAccent}" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHover}" />
+  <SolidColorBrush x:Key="AccentHaloBrush" Color="{StaticResource AccentHalo}" />
+  <SolidColorBrush x:Key="DisabledFgBrush" Color="{StaticResource DisabledFg}" />
+  <SolidColorBrush x:Key="HairlineBrush" Color="{StaticResource Hairline}" />
+  <SolidColorBrush x:Key="ProgressTrackBrush" Color="{StaticResource ProgressTrack}" />
+  <SolidColorBrush x:Key="AltRowBrush" Color="{StaticResource AltRow}" />
+  <SolidColorBrush x:Key="TroughBrush" Color="{StaticResource Trough}" />
+  <SolidColorBrush x:Key="ThumbBrush" Color="{StaticResource Thumb}" />
+  <SolidColorBrush x:Key="ThumbHoverBrush" Color="{StaticResource ThumbHover}" />
+  <SolidColorBrush x:Key="ThumbDisabledBrush" Color="{StaticResource ThumbDisabled}" />
+</ResourceDictionary>
