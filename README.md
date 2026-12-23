@@ -1,5 +1,11 @@
 # IRIS Panel — the round LCD of the Cooler Master HAF 700 EVO IRIS, properly
 
+> **First time out of the workshop.** This is my first public repository: I had never published code on
+> GitHub before, so the layout, wording and release files are put together as best I could figure it out.
+> If a heading is clumsy, a term is unclear or something in the repo is organised the way nobody does it —
+> say so, I will fix it. What is *inside* is not guesswork: every claim about the panel is backed by a
+> measurement, and how we measured is described in [docs/VERIFYING.md](docs/VERIFYING.md).
+
 A Windows application (**one self-contained EXE, C#/.NET 8 + WPF**) plus a **reproducible patch of the
 panel's own Android app**, for the 480×480 round display in the Cooler Master HAF 700 EVO IRIS case.
 
