@@ -39,7 +39,7 @@ Everything here was actually hit and fixed on real hardware.
 | the "Add to carousel"/"Only this screen" dialog does nothing | fixed in v1.0.0 series: an unknown mode threw inside the dialog and it silently returned nothing. It now reports the error in the dialog; `--uicheck` builds 15 dialog variants |
 | carousel became empty after deleting rows | deleting now saves immediately and warns when the carousel is emptied |
 | slots lost after editing settings | regression found through release logs: the language event fired on empty lists and rewrote `settings.json`. Subscribe after loading; keep a backup |
-| PowerShell scripts fail on Cyrillic text | `powershell.exe` 5.1 needs the UTF-8 **BOM**; editors strip it. `python tools/experiments/experiments/ps1_check.py --fix` restores it |
+| PowerShell scripts fail on Cyrillic text | `powershell.exe` 5.1 needs the UTF-8 **BOM**; editors strip it. `python tools/ps1_check.py --fix` restores it |
 | long `build.ps1 -Res "…"` argument list silently ignored | `cmd.exe` truncates around 8 КБ. Use `-ResFile` |
 | a panel feature stopped working after "successful" APK build | apktool once emitted an APK with a foreign `classes.dex` after a smali error; `build.ps1` now fails on `Could not smali file`/`Invalid register`, and always re-disassembles the tree |
 

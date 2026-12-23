@@ -55,8 +55,8 @@ version labelling, the ADB shutdown gate, heartbeat rules.
 ## Audits of the sources
 
 ```powershell
-python tools/experiments/loc_check.py    # 489 keys; every UI string in code and XAML must have ru/en/de
-python tools/experiments/log_scan.py     # no untranslated log strings
+python tools/loc_check.py    # 490 keys; every UI string in code and XAML must have ru/en/de
+python tools/log_scan.py     # no untranslated log strings
 python tools/theme_check.py  # no hard-coded colours
-python tools/experiments/experiments/ps1_check.py    # PowerShell parses; BOM preserved
+python tools/ps1_check.py    # PowerShell parses; BOM preserved
 ```

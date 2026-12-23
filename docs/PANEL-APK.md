@@ -37,7 +37,7 @@ differs **only** in `classes.dex`/`classes2.dex` and the signature.
 ## 2. Build the patched APK
 
 ```powershell
-./tools/experiments/experiments/apk-patch/build.ps1
+./tools/apk-patch/build.ps1
 ```
 
 The chain (all of it in `build.ps1`, nothing manual):
@@ -46,9 +46,9 @@ The chain (all of it in `build.ps1`, nothing manual):
 2. `apktool d` disassembles `artifacts/apk/app_pd12.apk` into `artifacts/apk-work/magicbox`
    — the tree is always disassembled fresh, because `apktool d -f` does **not** overwrite already
    patched `.smali` files and a stale hook silently survives a code change;
-3. `tools/experiments/experiments/apk-patch/patch_smali.py` inserts our hooks (see §3);
+3. `tools/apk-patch/patch_smali.py` inserts our hooks (see §3);
 4. `apktool b` compiles the dex files;
-5. `tools/experiments/experiments/apk_repack.py` copies **only** `classes.dex` and `classes2.dex` back into the original APK,
+5. `tools/apk_repack.py` copies **only** `classes.dex` and `classes2.dex` back into the original APK,
    so resources stay byte-for-byte identical — apktool's own resource rebuild moves bitmaps between
    density folders and changes the start-up animation;
 6. `keytool` + `jarsigner` sign it with `SHA256withRSA` (Android 4.4 accepts a v1-only signature).
@@ -80,7 +80,7 @@ The PC application pairs with this by sending a heartbeat (`0x19` every 5 s) —
 ## 4. Install it
 
 ```powershell
-./tools/experiments/experiments/apk-patch/install.ps1
+./tools/apk-patch/install.ps1
 ```
 
 `install.ps1`: backs the stock APK up to `/data/local/tmp/app_pd12.apk.orig` → remounts `/system`
@@ -95,7 +95,7 @@ rebooted onto the broken file and the ring "just broke". Size+md5 after every pu
 ## 5. Revert
 
 ```powershell
-./tools/experiments/experiments/apk-patch/install.ps1 -Restore     # puts app_pd12.apk.orig back and reboots
+./tools/apk-patch/install.ps1 -Restore     # puts app_pd12.apk.orig back and reboots
 ```
 
 Or restore the file you pulled in step 1 by hand with the same push-verify-remount dance.

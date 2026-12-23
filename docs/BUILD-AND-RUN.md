@@ -15,16 +15,16 @@ WPF project, so a compile error in the UI layer can hide until publish time.
 ## Audits (they are part of the build discipline)
 
 ```powershell
-python tools/experiments/loc_check.py      # every UI string must have translations (ru/en/de)
-python tools/experiments/log_scan.py       # every log line in code must be translatable
+python tools/loc_check.py      # every UI string must have translations (ru/en/de)
+python tools/log_scan.py       # every log line in code must be translatable
 python tools/theme_check.py    # no hard-coded colours outside the palette
-python tools/experiments/experiments/ps1_check.py      # PowerShell scripts parse and keep their BOM
+python tools/ps1_check.py      # PowerShell scripts parse and keep their BOM
 ```
 
 ## Release build
 
 ```powershell
-./tools/experiments/experiments/publish.ps1 -Version "v1.0.0"
+./tools/publish.ps1 -Version "v1.0.0"
 ```
 
 Produces `artifacts/release/IRIS-v1.0.0/` — one single-file `IRIS.exe` (self-contained, ≈155 МБ), the

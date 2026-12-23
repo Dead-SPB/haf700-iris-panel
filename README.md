@@ -177,16 +177,16 @@ dotnet run --project src/IrisPanel -c Release
 runtime\adb.exe pull /system/priv-app/app_pd12.apk artifacts\apk\app_pd12.apk
 
 # 2. build our patch (apktool → smali hooks → dex only → re-sign)
-./tools/experiments/experiments/apk-patch/build.ps1
+./tools/apk-patch/build.ps1
 
 # 3. install it (backup, remount /system rw, verified push, reboot, checks)
-./tools/experiments/experiments/apk-patch/install.ps1
+./tools/apk-patch/install.ps1
 
 # 4. run the application: it forwards tcp:18888 → tcp:9900, answers the panel, keeps the heartbeat
 dotnet run --project src/IrisPanel -c Release
 
 # 5. want the case back as it left the factory?
-./tools/experiments/experiments/apk-patch/install.ps1 -Restore
+./tools/apk-patch/install.ps1 -Restore
 ```
 
 Details, exact expectations and the traps we already fell into:
@@ -195,7 +195,7 @@ Details, exact expectations and the traps we already fell into:
 ## Release build
 
 ```powershell
-./tools/experiments/experiments/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
+./tools/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
 ```
 
 Prebuilt files for this release are attached to the GitHub Release for tag `v1.0.0`: the ZIP with the
@@ -210,7 +210,7 @@ application, the patched APK, and the stock APK we started from.
 | `src/IrisPanel.Sensors/` | sensor sources: HWiNFO (Remote Data Sharing / shared memory), LibreHardwareMonitor client, demo, composite |
 | `src/IrisPanel.SensorsHost/` | the elevated `IrisSensors.exe` helper (UAC once) |
 | `tools/IrisCli/` | command-line probes for the panel |
-| `tools/experiments/experiments/apk-patch/` | smali sources, patcher, `build.ps1`, `install.ps1` |
+| `tools/apk-patch/` | smali sources, patcher, `build.ps1`, `install.ps1` |
 | `tools/*.py`, `tools/*.ps1` | audits (localisation, log strings, themes, PowerShell) and measurement helpers (circle geometry, APK pixel maps) |
 | `tests/` | xUnit tests + test media with their licences |
 | `docs/` | English documentation |

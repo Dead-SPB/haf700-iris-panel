@@ -63,6 +63,7 @@ public partial class MainWindow : Window
         "--themetest",
         "--langcheck",
         "--shots",
+        "--endcheck",
     };
 
     /// <summary>Запуск сделан ради машинной проверки по флагу, а не ради работы в трее.</summary>

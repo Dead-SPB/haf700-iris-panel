@@ -40,7 +40,7 @@ host. Where a claim is weaker than that, it says so.
 
 - 190 unit tests (frame codec including the `body_len = 24 + len(name)` rule, circle fit, carousel
   planning, slot settings migration, heartbeat rules, ADB shutdown gate, version labelling).
-- Source audits: `loc_check.py` (489 keys, 315 code strings + 203 XAML strings, 0 untranslated),
+- Source audits: `loc_check.py` (490 keys, 317 code strings + 203 XAML strings, 0 untranslated),
   `log_scan.py` (0), `theme_check.py` (0), `ps1_check.py` (8 scripts, 0 problems).
 - `tools/IrisCli` probes: `info`, `status`, `raw`, `raw-send`, `raw-frame`, `sweep`, `live`, `show`,
   `sensors`, `screenshot`, `pull`, `pulled`, `media`, `restore`, `calibrate`, `timesync`, `hwinfo-shm`,

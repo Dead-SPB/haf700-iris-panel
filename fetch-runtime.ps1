@@ -106,11 +106,16 @@ foreach ($kv in $licenses.GetEnumerator()) {
 if (Test-Path $ff) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'      # ffmpeg пишет баннер в stderr — это не ошибка
-    $buildInfo = & $ff -build_id 2>&1
+    $raw = & $ff -version 2>&1
     $ErrorActionPreference = $prev
-      $LASTEXITCODE = 0                    # ffmpeg вернул 1 из-за -build_id: это не провал загрузки
-    $buildInfo | Out-File -FilePath (Join-Path $LicenseDir 'FFMPEG-BUILD.txt') -Encoding utf8
-    Write-Host "  + licenses/FFMPEG-BUILD.txt: $($buildInfo -join ' ')"
+    # ErrorRecord превращаем в его текст: иначе в файл попадают строки вида
+    # «C:\somewhereetch-runtime.ps1:109 знак:18» с чужим путём и рамкой ошибки
+    $clean = foreach ($e in $raw) {
+        if ($e -is [System.Management.Automation.ErrorRecord]) { $e.Exception.Message } else { [string]$e }
+    }
+    $LASTEXITCODE = 0        # у этого билда ffmpeg нет -build_id; это не провал загрузки
+    ($clean | Select-Object -First 30) | Out-File -FilePath (Join-Path $LicenseDir 'FFMPEG-BUILD.txt') -Encoding utf8
+    Write-Host "  + licenses/FFMPEG-BUILD.txt: $(($clean | Select-Object -First 1))"
 }
 
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
