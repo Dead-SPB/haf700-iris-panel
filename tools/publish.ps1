@@ -125,8 +125,18 @@ if (Test-Path $lib) {
     Copy-Item $lib (Join-Path $stage "artifacts\media\library.json") -Force
 }
 
-# 5. README для человека, который гоняет сутки
-Copy-Item (Join-Path $PSScriptRoot "release-README.txt") (Join-Path $stage "ПРОЧИТАЙ-МЕНЯ.txt") -Force
+# 5. что прочитать перед первым запуском (публичная версия — по-английски)
+Copy-Item (Join-Path $PSScriptRoot "release-README.txt") (Join-Path $stage "READ-ME-FIRST.txt") -Force
+
+# 5.5 лицензии всего, что едет рядом, и контрольные суммы файлов архива
+$lic = Join-Path $root "licenses"
+if (Test-Path $lic) { Copy-Item $lic (Join-Path $stage "licenses") -Recurse -Force }
+$sums = Join-Path $stage "SHA256SUMS.txt"
+Get-ChildItem $stage -Recurse -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | ForEach-Object {
+    "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(),
+                   $_.FullName.Substring($stage.Length + 1).Replace("\", "/")
+} | Set-Content -Path $sums -Encoding UTF8
+Write-Host ("SHA256SUMS.txt: " + ((Get-Content $sums | Measure-Object).Count) + " файлов")
 
 # 6. ZIP
 $zipDir = Join-Path $root "artifacts\release"

@@ -83,15 +83,35 @@ if ($ResFile.Trim().Length -gt 0) {
 & $py (P "tools/apk_repack.py") (P $Base) (P "artifacts/apk-work/magicbox-new.apk") (P "artifacts/apk-work/magicbox-dexswap.apk") @resArgs
 
 "5) подпись…"
-$ks = P "artifacts/apk-work/iris.keystore"
-if (-not (Test-Path $ks)) {
-    & keytool -genkeypair -alias iris -keyalg RSA -keysize 2048 -validity 10000 `
-        -keystore $ks -storepass android -keypass android `
-        -dname "CN=CM iris, OU=dev, O=iris, L=local, S=local, C=RU" | Select-Object -First 2
+# keytool/jarsigner берём ИЗ ТОГО ЖЕ JDK, что и apktool: иначе в PATH может лежать старый Java 8,
+# и подпись соберётся другими инструментами (у нас так и было: apktool на JDK 21, keytool на 1.8).
+function ToolPath($name) {
+    if ($JavaPath -and (Test-Path $JavaPath)) {
+        $t = Join-Path (Split-Path $JavaPath -Parent) $name
+        if (Test-Path $t) { return $t }
+    }
+    return $name
 }
-& jarsigner -keystore $ks -storepass android -keypass android -sigalg SHA256withRSA -digestalg SHA-256 `
-    -signedjar (P $Out) (P "artifacts/apk-work/magicbox-dexswap.apk") iris | Select-Object -First 2
-& jarsigner -verify (P $Out) | Select-Object -First 2
+$kt = ToolPath "keytool.exe"
+$js = ToolPath "jarsigner.exe"
+$ks = P "artifacts/apk-work/iris.keystore"
+# нативные инструменты пишут предупреждения в stderr — с $ErrorActionPreference="Stop" PowerShell
+# считает это ошибкой и обрывает сборку на пустом месте. Здесь проверяем код возврата.
+$ErrorActionPreference = "Continue"
+if (-not (Test-Path $ks)) {
+    # внимание: `| Select-Object -First 2` обрывает поток и убивает нативную программу
+    # (keytool успевал не всё сделать, а код возврата становился −1). Собираем вывод целиком.
+    $o = & $kt -genkeypair -alias iris -keyalg RSA -keysize 2048 -validity 10000 `
+        -keystore $ks -storepass android -keypass android `
+        -dname "CN=CM iris, OU=dev, O=iris, L=local, S=local, C=RU" 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { throw "keytool вернул $LASTEXITCODE : " + ($o -replace '\s+', ' ').Substring(0, [Math]::Min(200, $o.Length)) }
+}
+$o = & $js -keystore $ks -storepass android -keypass android -sigalg SHA256withRSA -digestalg SHA-256 `
+    -signedjar (P $Out) (P "artifacts/apk-work/magicbox-dexswap.apk") iris 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) { throw "jarsigner вернул $LASTEXITCODE : " + ($o -replace '\s+', ' ').Substring(0, [Math]::Min(200, $o.Length)) }
+$o = & $js -verify (P $Out) 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) { throw "подпись не проверилась: jarsigner -verify вернул $LASTEXITCODE : " + ($o -replace '\s+', ' ').Substring(0, [Math]::Min(200, $o.Length)) }
+$ErrorActionPreference = "Stop"
 
 "готово: $Out"
 "  размер = " + (Get-Item (P $Out)).Length + " Б (оригинал " + (Get-Item (P $Base)).Length + " Б)"

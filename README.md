@@ -3,144 +3,235 @@
 A Windows application (**one self-contained EXE, C#/.NET 8 + WPF**) plus a **reproducible patch of the
 panel's own Android app**, for the 480×480 round display in the Cooler Master HAF 700 EVO IRIS case.
 
-It does what the stock software does not:
+The case's own software (Cooler Master MasterPlus+) only pushes a fixed set of screens and keeps the
+display lit forever. This project talks to the same panel on the same protocol and does what the stock
+software cannot: your own pictures and animation, telemetry you actually choose, an on-board clock, the
+backlight obeying your PC, and the dial/ring artwork replaced.
 
-- **live telemetry carousel** — CPU/GPU/RAM/fan/ping values plus the ring, driven by HWiNFO or an
-  elevated LibreHardwareMonitor helper;
-- **your own pictures and animation on the panel** — uploaded as files and shown without the 27-second
-  start-up video;
-- **the circle actually respected** — every asset is fitted to the visible circle and the mask is baked
-  into the frame, because the panel firmware never masks video;
-- **the backlight obeyed** — the display goes dark when the PC is off, asleep or the app is closed,
-  and lights up the moment a live client connects (stock firmware kept it lit all night);
-- **the ring art replaced** — 257 images inside the stock APK (dial, ring, masks) can be edited and
-  written back;
-- **it behaves on shutdown** — no `adb.exe … 0xc0000142` error window when Windows logs off;
-- three UI languages (Russian, English, German), light and dark themes, tray icon, autostart.
+---
 
-This repository is a **standalone implementation**. It builds on the reverse-engineering of
-[DeDaMrAzR/HAF700_EVO_Iris_LCD_control](https://github.com/DeDaMrAzR/HAF700_EVO_Iris_LCD_control)
-(and its fork [pol4rfuchs](https://github.com/pol4rfuchs/HAF700_EVO_Iris_LCD_control)) and on
-[Kyzcreig/haf700-lcd](https://github.com/Kyzcreig/haf700-lcd); see [NOTICE.md](NOTICE.md).
+## ⚠️ Read this first: you do this at your own risk
+
+- **You are modifying your case's display.** It is a small Android computer (RDA8810, Android 4.4.2) with
+  root enabled at the factory. Installing our patch means rewriting
+  `/system/priv-app/app_pd12.apk` — the system app of the panel — and remounting `/system` read-write.
+- **It can go wrong, and we have been there.** Once `adb push` silently truncated a 27.4 МБ APK to
+  9.6 МБ; the panel rebooted onto the broken file and the ring display simply stopped working until the
+  stock APK was restored. Our `install.ps1` now backs up the stock APK, verifies every push by size and
+  md5, retries, and offers `-Restore`. That is a mitigation, not a guarantee.
+- **Warranty and affiliation.** Nothing here is endorsed, sponsored or approved by Cooler Master.
+  Modifying the system partition may complicate a warranty claim. You decide whether that is acceptable.
+- **The panel serves one client.** While this app runs, MasterPlus+ must not run (and vice versa).
+- **The display can burn in.** A static image left on the panel for days is a real risk. The application
+  warns you; it does not forbid you.
+- **The app itself is gentle**, but it is not inert: it writes files into the panel's media library, it
+  sends frames continuously, and it changes the panel clock. Everything it writes is listed in
+  [docs/FEATURES.md](docs/FEATURES.md).
+- No warranty of any kind: the code is provided under MPL-2.0 “as is”, without implied warranty. If your
+  panel stops being a panel, you get to keep both pieces — so **keep the stock APK copy**, which the
+  install script makes for you automatically.
+
+---
+
+## What the program actually does
+
+### On the panel's screen
+
+- **A carousel of up to 12 slots** that rotate on the display. A slot can be:
+  - **sensor** — one value (CPU/GPU temperature, load, frequency, RAM load, fan RPM, ping, …) drawn by
+    the panel's own renderer with a title, a value and the ring;
+  - **media** — one of *your* images, GIFs or videos, uploaded to the panel;
+  - **text** — a fixed line of text (≤ 40 characters, the panel's 60sp font, optional scrolling);
+  - **clock** — the panel's own clock screen (a real slot kind, not a fake sensor).
+- **Ring behaviour you choose per slot**: low/high thresholds (they select one of three rotation speeds —
+  the firmware cannot do proportional speed), ring on/off, colour, speed flag.
+- **Automatic ring “reset” frame** every 10 minutes, because in long sessions the firmware's ring slows
+  down on its own (a known degradation; this is a workaround, not a cure).
+- **Screen orientation** (0/90/180/270) and the panel's **clock/time zone** are set from the app.
+- **Pulled mode** (default, and the mode the panel expects): the panel asks for data, the app answers —
+  about 30 answers per minute. There is also a **timed** mode that pushes on our own timer, for
+  experiments.
+- The app never restarts the panel's app to show your media: it sends a `mode=17` frame with the file
+  name, which avoids the ≈27-second Cooler Master start-up animation.
+
+### With your content
+
+- **Transcodes** images/GIFs/video to what the panel plays: 480×480 H.264 baseline, 25 fps (measured:
+  12 s of static content = 35 КБ, 8 s GIF = 22 КБ).
+- **Bakes the circular mask into the frame** (`CircleFit` + measured geometry from `calibration.json`),
+  because the firmware does **not** mask video — without this your square image shows its corners.
+- **Uploads** into the panel's library (`/data/data/com.magic.box/files/`) with the ownership and
+  permissions the stock app requires, names files the way the firmware expects (`<epoch>.mp4`), lists the
+  library over the protocol, and **only deletes files it created**.
+
+### With the panel's artwork
+
+- **Dial and ring art editor**: the stock APK contains **257 replaceable images** (clock dial faces,
+  ticks, hands, masks, ring pieces). The app previews “as in firmware” next to “as it will look” after
+  fitting, and writes them back into the APK. Apply on the panel, or revert to firmware.
+- **Recolouring of the art families** together (dial, ticks, hands, ring masks), with a flag that keeps
+  the light pixels (tick marks, hands) from being painted over.
+
+### With the backlight
+
+- With the patched panel app: **the display is dark when nothing is connected** — PC asleep, app closed,
+  or no client at all. It lights up the moment a live client appears, and stays lit while that client
+  answers a heartbeat (`0x19` every 5 s; silence longer than 10 s counts as gone).
+- A brightness level you set (our own command `0xFA`, absent from stock firmware) becomes the panel's
+  remembered “on” level.
+- Stock behaviour, for comparison: the panel stayed lit **22 h 36 min** over a sleeping PC.
+
+### As a Windows program
+
+- Runs in the **tray** with a translated menu (start/stop session, open window, quit), and can **start
+  with Windows**.
+- **Three UI languages** (Russian, English, German): switching rebuilds every label — including the tray
+  menu, data-bound labels, dialogs and the log.
+- **Light and dark themes**, applied before the first window exists, so nothing flashes.
+- **Status line and counters** you can trust: requests, answers, frames sent, screen switches,
+  reconnects, sensor-source state, and an explanation of gaps (“snapshot at 18:22:31 from ‘HWiNFO’ — all
+  13 values present”).
+- **Log** to `logs/iris-YYYY-MM-DD.log` (localised like the UI) and `crash.log` for unhandled errors.
+- **Single instance**, and it behaves at shutdown: when Windows ends the session the app stops spawning
+  `adb.exe` and stops its threads, so you do not get the `adb.exe … 0xc0000142` error window that a
+  naive implementation produces.
+- **The version is visible**: window caption `IRIS Panel v1.0.0 — Cooler Master HAF 700 EVO` and the tray
+  tooltip; the EXE carries it in `FileVersion`/`ProductVersion`/`FileDescription`.
+- **Self-check switches** that drive the UI without a mouse and write a report — `--uicheck`,
+  `--langcheck`, `--themetest`, `--traycheck`, `--winsnap`, `--editslot`, `--showdialog`, `--showscreen`,
+  `--dialwindow`, `--dialfit`, `--ringlook`, `--endcheck`. They exist because “it looks fine in a
+  screenshot” is not proof; see [docs/VERIFYING.md](docs/VERIFYING.md).
+- A **command-line twin** (`tools/IrisCli`) with the same protocol code: `info`, `status`, `raw`,
+  `raw-send`, `raw-frame`, `sweep`, `live`, `show`, `sensors`, `screenshot`, `pull`, `pulled`, `media`,
+  `restore`, `calibrate`, `timesync`, `hwinfo-shm`, `watchdog`.
+
+### What it does **not** do
+
+- It cannot **read back** what the panel is currently showing — the protocol has no such query. The only
+  honest checks are `screencap` (which misses the video plane) and photographs.
+- It does not support other MagicBox-based cases or panels of a different revision; only our own panel
+  has been tested.
+- It does not control the case's ARGB lighting through this channel, and it does not read the panel's
+  “battery” (there is no battery in the module).
+- It cannot make the ring rotate at a smooth, proportional speed — the firmware has three speeds.
 
 ---
 
 ## The application
 
-Session running, panel answering its own requests; the same window in German and Russian (the UI has
-three languages, and switching it rebuilds every label, including the tray menu and the log):
+Session running, panel answering its own requests; the same window in German and Russian:
 
 | English | Deutsch | Русский |
 |---|---|---|
 | ![English UI](docs/img/ui-en.png) | ![German UI](docs/img/ui-de.png) | ![Russian UI](docs/img/ui-ru.png) |
 
 Captured by the application itself (`IRIS.exe --winsnap out.png`) from build v0.0.50 — the v1.0.0 UI is
-the same except for the version in the caption. No photo of the real glass is included yet: the panel
-photographs are still to be taken.
+the same except for the version in the caption.
 
 ---
 
-## Does it really work? How we know
+## How we know anything at all works
 
-Every claim in these docs is tagged with the level of evidence it rests on:
+Every claim in these docs carries an evidence level:
 
-| Level | What it means |
+| Level | Meaning |
 |---|---|
 | `SRC` | read out of the decompiled stock APK or a donor's source — a claim, not a fact |
-| `TCP` | observed on the wire: we sent something and the panel answered |
+| `TCP` | observed on the wire: we sent something, the panel answered |
 | `PREF` | read back from the panel's own stored state (`shared_prefs/magic.xml`) |
-| `UI` | seen in the application window (machine-checked with UI Automation) |
+| `UI` | seen in the application window (checked with UI Automation) |
 | `SHOT` | seen in an `screencap` of the panel, or measured on that image |
 | `EYE` | seen by a human on the real glass, usually with a photo |
 
-Nothing in these docs moves to `SHOT`/`EYE` without an artefact. The application ships with **190 unit
-tests** and a set of self-check switches (`--uicheck`, `--langcheck`, `--themetest`, `--traycheck`,
-`--winsnap`, `--endcheck`, …) so that interface and metric claims can be re-verified by a machine
-instead of by eyeballing a screen. See [docs/VERIFYING.md](docs/VERIFYING.md).
+Nothing moves to `SHOT`/`EYE` without an artefact. There are **190 unit tests** and the four source
+audits (`loc_check`, `log_scan`, `theme_check`, `ps1_check`) that run in CI.
 
 ---
 
 ## Requirements
 
 - Windows 10 21H2+ or Windows 11, x64.
-- The panel connected to an internal USB header (it enumerates as a `2516:01c1` composite device;
-  interface 1 is ADB). Cooler Master MasterPlus+ is **not** required and must not be running while
-  this app is — the panel serves **one** TCP client at a time.
-- To build: .NET SDK 8 or newer (tested with SDK 11.0.101). To rebuild the APK: JDK 17+ and Python 3.
-- The panel is rooted from the factory (`adb shell id` → `uid=0(root)`, `su` present).
+- The panel on an internal USB header (it enumerates as a `2516:01c1` composite device; interface 1 is
+  ADB, serial `1234567890ABCDEF`). Cooler Master MasterPlus+ is **not** needed and must not run at the
+  same time as this app.
+- To build: .NET SDK 8+ (tested with SDK 11.0.101). To rebuild the panel patch: JDK 17+ and Python 3.
+- Root on the panel is there from the factory (`adb shell id` → `uid=0(root)`).
 
-## Quick start
+## Quick start — the application
 
 ```powershell
-# 1. sidecars (adb.exe, ffmpeg.exe)
-./fetch-runtime.ps1
-
-# 2. build and test (tests do not need a panel)
+./fetch-runtime.ps1                            # runtime/adb.exe + runtime/ffmpeg.exe
 dotnet build IrisPanel.sln -c Release
-dotnet test  IrisPanel.sln -c Release
-
-# 3. check the panel is reachable and talk to it
-runtime\adb.exe devices -l
-dotnet run --project tools/IrisCli -c Release -- info
-dotnet run --project tools/IrisCli -c Release -- screenshot panel.png
-
-# 4. run the app
+dotnet test  IrisPanel.sln -c Release          # 190 tests, no panel needed
+runtime\adb.exe devices -l                     # the panel must be listed
 dotnet run --project src/IrisPanel -c Release
-
-# 5. release build: one self-contained EXE + runtime + licences
-./tools/publish.ps1 -Version "v1.0.0"
 ```
 
-To make the panel actually behave the way this project describes (backlight following the PC,
-heartbeat, your own media), patch its system app once — see
-[docs/PANEL-APK.md](docs/PANEL-APK.md). Start from a **factory** panel; the whole chain is scripted.
+## Full path — from a factory panel to everything above
 
-## What is in here
+```powershell
+# 1. take the stock system app (25.9 МБ on our panel)
+runtime\adb.exe pull /system/priv-app/app_pd12.apk artifacts\apk\app_pd12.apk
+
+# 2. build our patch (apktool → smali hooks → dex only → re-sign)
+./tools/apk-patch/build.ps1
+
+# 3. install it (backup, remount /system rw, verified push, reboot, checks)
+./tools/apk-patch/install.ps1
+
+# 4. run the application: it forwards tcp:18888 → tcp:9900, answers the panel, keeps the heartbeat
+dotnet run --project src/IrisPanel -c Release
+
+# 5. want the case back as it left the factory?
+./tools/apk-patch/install.ps1 -Restore
+```
+
+Details, exact expectations and the traps we already fell into:
+[docs/PANEL-APK.md](docs/PANEL-APK.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Release build
+
+```powershell
+./tools/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
+```
+
+Prebuilt files for this release are attached to the GitHub Release for tag `v1.0.0`: the ZIP with the
+application, the patched APK, and the stock APK we started from.
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/IrisPanel/` | WPF application: window, tray, dialogs, themes, localisation |
 | `src/IrisPanel.Core/` | panel protocol, transport, `currentType` codec, carousel, `CircleFit`, ffmpeg arguments |
-| `src/IrisPanel.Sensors/` | sensor sources: HWiNFO shared memory, LibreHardwareMonitor client, demo |
+| `src/IrisPanel.Sensors/` | sensor sources: HWiNFO (Remote Data Sharing / shared memory), LibreHardwareMonitor client, demo, composite |
 | `src/IrisPanel.SensorsHost/` | the elevated `IrisSensors.exe` helper (UAC once) |
-| `tools/IrisCli/` | command-line probes: `info`, `screenshot`, `raw`, `raw-frame`, `show`, `sweep`, `restore`, … |
-| `tools/apk-patch/` | the stock-APK patch: smali sources, patcher, `build.ps1`, `install.ps1` |
-| `tools/*.py` | audit and measurement scripts (localisation, log strings, themes, PowerShell syntax, circle geometry from photos) |
-| `tests/` | 190 xUnit tests + test media and their licences |
-| `docs/` | the English documentation set (this is the part written for you) |
-| `licenses/` | licence texts of everything we ship or link |
-
-Code comments are in Russian; documentation is in English. The UI strings live in one table
-(`src/IrisPanel.Core/Tooling/Texts.cs`) with Russian as the key language, and an audit script keeps the
-translations complete — so the comments and string keys stay where they are.
+| `tools/IrisCli/` | command-line probes for the panel |
+| `tools/apk-patch/` | smali sources, patcher, `build.ps1`, `install.ps1` |
+| `tools/*.py`, `tools/*.ps1` | audits (localisation, log strings, themes, PowerShell) and measurement helpers (circle geometry, APK pixel maps) |
+| `tests/` | xUnit tests + test media with their licences |
+| `docs/` | English documentation |
+| `licenses/` | licence texts of everything shipped or linked |
 
 ## Documentation
 
 | Document | What it answers |
 |---|---|
-| [docs/HARDWARE.md](docs/HARDWARE.md) | what this display module actually is: ODM, SoC, Android build, panel driver, geometry, backlight sysfs, why there is no battery |
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | the TCP 9900 protocol: framing, commands, the 24-byte mode body, mode table, ring behaviour, what the protocol cannot tell you |
-| [docs/PANEL-APK.md](docs/PANEL-APK.md) | **the from-factory path**: pull the stock APK, patch it with our scripts, install it safely, verify, and revert |
-| [docs/BUILD-AND-RUN.md](docs/BUILD-AND-RUN.md) | building, publishing, configuration file, sensor sources, first session |
-| [docs/FEATURES.md](docs/FEATURES.md) | what the application does: slots, carousel, pulled vs timed mode, media, dial art, backlight, tray, themes, languages |
-| [docs/SENSORS.md](docs/SENSORS.md) | telemetry sources, what UAC really buys you, identifier stability |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | panel not visible, dead 9900 port, dark screen, ring degradation, crashes, bricked APK and how we recovered |
-| [docs/VERIFYING.md](docs/VERIFYING.md) | the self-check switches and audit scripts: how to prove a claim without looking at the screen |
-| [RELEASE-NOTES.md](RELEASE-NOTES.md) | v1.0.0: what this first public release contains |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | what the module is: ODM, SoC, Android build, panel driver, geometry, backlight sysfs, no battery |
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | TCP 9900: framing, commands, the 24-byte mode body, mode table, ring behaviour, what cannot be read |
+| [docs/PANEL-APK.md](docs/PANEL-APK.md) | **the from-factory path**, step by step, with rollback |
+| [docs/BUILD-AND-RUN.md](docs/BUILD-AND-RUN.md) | build, publish, configuration, first session, expected log |
+| [docs/FEATURES.md](docs/FEATURES.md) | every feature in detail, incl. exactly what gets written to the panel |
+| [docs/SENSORS.md](docs/SENSORS.md) | telemetry sources, what UAC buys, identifier stability |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | panel not visible, dead port, dark screen, crashes, bricked APK |
+| [docs/VERIFYING.md](docs/VERIFYING.md) | the self-check switches and audits |
+| [RELEASE-NOTES.md](RELEASE-NOTES.md) | v1.0.0 contents and known issues |
 
-## Known limits (we do not hide them)
+## Licence and credits
 
-- The panel's own state **cannot be read back over the protocol**: `sendall` succeeding does not mean
-  the picture changed. We verify with `screencap` (which does not capture the video plane) and photos.
-- The ring has **three discrete speeds**, not a proportional one; long live sessions degrade it, and we
-  work around it with a reset frame every 10 minutes.
-- One TCP connection on port 9900: two instances of anything (ours or MasterPlus+) will fight.
-- Only one panel revision is confirmed — ours. Other MagicBox revisions are untested.
-- A static image left on the panel forever risks burn-in; the app warns, it does not forbid.
-- The panel's built-in `uptime` command lies; measure `/proc/uptime`.
-
-## Licence
-
-Mozilla Public License 2.0 (see [LICENSE](LICENSE)) for the code in this repository. Third-party
-components, the Cooler Master firmware we patch, and the donor projects we learned from are listed in
-[NOTICE.md](NOTICE.md).
+Mozilla Public License 2.0 — see [LICENSE](LICENSE). Our code is MPL-2.0; the panel's firmware and system
+app remain Cooler Master's; the protocol reverse-engineering we started from belongs to
+[DeDaMrAzR](https://github.com/DeDaMrAzR/HAF700_EVO_Iris_LCD_control) (MPL-2.0) and its fork
+[pol4rfuchs](https://github.com/pol4rfuchs/HAF700_EVO_Iris_LCD_control), and the media path came from
+[Kyzcreig/haf700-lcd](https://github.com/Kyzcreig/haf700-lcd) (MIT). Full list in
+[NOTICE.md](NOTICE.md). Not affiliated with Cooler Master.
