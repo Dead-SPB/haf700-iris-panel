@@ -53,3 +53,9 @@ else:
     for path, n, lits in rows:
         print(f"{path}:{n}: {' | '.join(lits)}")
     print("мест без перевода:", len(rows), "; уникальных строк:", len(templates))
+
+# на Windows консоль по умолчанию cp866/cp1251 и падает на кириллице в выводе
+# (23.12: UnicodeEncodeError в CI) — переключаем вывод в UTF-8
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, 'reconfigure'):
+        _s.reconfigure(encoding='utf-8', errors='replace')
