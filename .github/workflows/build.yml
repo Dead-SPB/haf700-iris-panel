@@ -25,6 +25,9 @@ jobs:
       - name: Restore
         run: dotnet restore IrisPanel.sln
 
+      - name: Download sidecars (adb.exe is used by the ADB shutdown-gate test)
+        run: ./fetch-runtime.ps1
+
       - name: Build
         run: dotnet build IrisPanel.sln -c Release --no-restore
 
@@ -56,6 +59,8 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
+      - name: Download sidecars (publish packs runtime/adb.exe and ffmpeg.exe)
+        run: ./fetch-runtime.ps1
       - name: Publish self-contained single file
         run: ./tools/publish.ps1 -Version "${{ github.ref_name }}"
       - name: Upload EXE
