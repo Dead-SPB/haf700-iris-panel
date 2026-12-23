@@ -45,7 +45,9 @@ var computer = new Computer
     IsPsuEnabled = false,
 };
 
-Console.WriteLine($"IrisSensors: LibreHardwareMonitor, права: {(elevated ? "администратор" : "обычные (часть сенсоров будет пуста)")}");
+// вывод хелпера — по-английски: он ездит в релизном архиве и его логи видит чужой человек
+// (просьба человека 23.12: «IrisSensors надо переделать на английский»); комментарии остаются русскими
+Console.WriteLine($"IrisSensors: LibreHardwareMonitor, privileges: {(elevated ? "administrator" : "standard (some sensors will be empty)")}");
 try
 {
     computer.Open();
@@ -53,7 +55,7 @@ try
 }
 catch (Exception ex)
 {
-    Console.WriteLine("не удалось открыть устройства: " + ex.Message);
+    Console.WriteLine("could not open the devices: " + ex.Message);
     return 2;
 }
 
@@ -67,14 +69,14 @@ if (once)
     Console.WriteLine(LhmProtocol.EncodeSnap(first));
     foreach (var s in first.Sensors)
         Console.WriteLine($"  {s.Type,-12} {s.Hardware,-32} {s.Sensor,-28} {s.Value?.ToString("F2") ?? "—"}");
-    Console.WriteLine($"всего сенсоров: {first.Sensors.Count}");
+    Console.WriteLine($"total sensors: {first.Sensors.Count}");
     computer.Close();
     return 0;
 }
 
 var listener = new TcpListener(IPAddress.Loopback, port);
 listener.Start();
-Console.WriteLine($"слушаю 127.0.0.1:{port}; снапшоты каждые {intervalMs} мс. Ctrl+C — остановить.");
+Console.WriteLine($"listening on 127.0.0.1:{port}; one snapshot every {intervalMs} ms. Press Ctrl+C to stop.");
 
 var clients = new List<StreamWriter>();
 var stop = new CancellationTokenSource();
@@ -99,7 +101,7 @@ try
                     typeof(LibreHardwareMonitor.Hardware.Computer).Assembly.GetName().Version?.ToString() ?? "?")));
             }
             catch (Exception) { }
-            Console.WriteLine($"клиент подключился ({clients.Count})");
+            Console.WriteLine($"client connected ({clients.Count})");
         }
 
         var snap = NextSnapshot();
@@ -123,14 +125,14 @@ try
             if (dead is not null)
             {
                 foreach (var w in dead) { clients.Remove(w); try { w.Dispose(); } catch { } }
-                Console.WriteLine($"клиент отключился ({clients.Count} осталось)");
+                Console.WriteLine($"client disconnected ({clients.Count} left)");
             }
         }
         if (clients.Count > 0) lastClientSeen = DateTime.UtcNow;
 
         if (idleExitMin > 0 && (DateTime.UtcNow - lastClientSeen).TotalMinutes > idleExitMin)
         {
-            Console.WriteLine($"клиентов не было {idleExitMin} мин — выход, чтобы не держать драйвер");
+            Console.WriteLine($"no client for {idleExitMin} min — exiting, so the driver is not left loaded");
             break;
         }
 
