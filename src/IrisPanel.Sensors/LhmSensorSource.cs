@@ -245,6 +245,13 @@ public sealed class LhmSensorSource : ISensorSource, IDisposable
     private bool TryStartHelper(out string error)
     {
         error = "";
+        // elevated-хелпер через `runas` на разрушаемом сеансе — то же окно 0xc0000142 (фото 29.12),
+        // а диалог UAC при выключении вообще зависает: не поднимаем
+        if (!IrisPanel.Core.Tooling.ShutdownGuard.ChildProcessesAllowed)
+        {
+            error = "система завершает работу — хелпер не запускаем";
+            return false;
+        }
         try
         {
             var psi = new ProcessStartInfo(_helperPath!)

@@ -41,6 +41,11 @@ public static class Ffmpeg
     /// <summary>Перекодировать в формат панели. Синхроно: клип короткий, UI-слоя здесь нет.</summary>
     public static async Task<EncodeResult> EncodeAsync(string ffmpegPath, IReadOnlyList<string> args, CancellationToken ct = default)
     {
+        // тот же риск, что и с adb.exe: процесс, рождённый на разрушении сеанса, не инициализирует
+        // DLL, и человек получает окно «0xc0000142» (фото 29.12). Кодирование при выключении не нужно.
+        if (!ShutdownGuard.ChildProcessesAllowed)
+            throw new InvalidOperationException("система завершает работу — ffmpeg не запускаем");
+
         var psi = new ProcessStartInfo(ffmpegPath)
         {
             RedirectStandardOutput = true,

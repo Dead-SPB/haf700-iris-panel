@@ -3,6 +3,23 @@
 Everything below was exercised on one real Cooler Master HAF 700 EVO IRIS panel and one Windows 11 x64
 host. Where a claim is weaker than that, it says so.
 
+## v1.0.1 — the shutdown error window is gone
+
+- Fixed: at every Windows shutdown the screen showed `adb.exe - Application Error (0xc0000142)`.
+  v1.0.0 already refused to start `adb.exe` once our own session-end handler ran, but the spawn often
+  left a moment **earlier** than the handler: the photo of the dialog (29.12, 01:55:22) matches the log
+  line "system is shutting down" at exactly 01:55:22. A process born while the session is being torn
+  down cannot initialise its DLLs, and Windows shows that dialog.
+- Now the gate consults the flag Windows itself raises (`GetSystemMetrics(SM_SHUTTINGDOWN)`, nonzero as
+  soon as a shutdown or logoff starts), plus a second check immediately before `Process.Start`. The same
+  guard covers every other child we spawn: `ffmpeg.exe` and the elevated `IrisSensors.exe` helper (a UAC
+  prompt during shutdown would just hang).
+- Fixed: `--endcheck` never reached the shutdown handler. In a self-check run the window-visibility flag
+  is set from the start and the handler returned early, so the check only proved the gate and the process
+  stayed alive with the gate raised. Now it runs the whole path: gate line, "system is shutting down",
+  session and watchdog stopped, process exits in ~20 s. Expected lines are in `docs/VERIFYING.md`.
+- Tests: 192 (2 new for the shutdown guard).
+
 ## Application (Windows, one self-contained EXE)
 
 - Live telemetry carousel on the round display: sensor / media / text / clock slots, ring thresholds and

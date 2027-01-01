@@ -27,9 +27,11 @@ IRIS.exe --langcheck report.txt  # walk all three languages, look for overlaps/c
 IRIS.exe --themetest report.txt  # light/dark palette sanity
 IRIS.exe --traycheck report.txt  # tray menu labels and tooltip, all languages
 IRIS.exe --dialwindow / --dialfit / --ringlook / --editslot / --showdialog / --showscreen
-IRIS.exe --endcheck              # raises the ADB spawn gate and runs the shutdown handler
-                                 # (gate verified: before code 0, after code -3 = no process).
-                                 # Needs the session running; run it on a copy of your settings.
+IRIS.exe --endcheck              # the whole shutdown path without rebooting the PC. Must print
+                                 # two lines in logs/: "shutdown gate: before code 0, after code -3
+                                 # (no process was created)" and "system is shutting down (check):
+                                 # stopping session and watchdog"; then the process must exit in ~20 s.
+                                 # Needs the session running - run it on a copy of your settings.
 ```
 
 Any of these flags also keeps the window visible (a normal launch hides it into the tray), so a visual

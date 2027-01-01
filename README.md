@@ -101,7 +101,7 @@ backlight obeying your PC, and the dial/ring artwork replaced.
 - **Single instance**, and it behaves at shutdown: when Windows ends the session the app stops spawning
   `adb.exe` and stops its threads, so you do not get the `adb.exe … 0xc0000142` error window that a
   naive implementation produces.
-- **The version is visible**: window caption `IRIS Panel v1.0.0 — Cooler Master HAF 700 EVO` and the tray
+- **The version is visible**: window caption `IRIS Panel v1.0.1 — Cooler Master HAF 700 EVO` and the tray
   tooltip; the EXE carries it in `FileVersion`/`ProductVersion`/`FileDescription`.
 - **Self-check switches** that drive the UI without a mouse and write a report — `--uicheck`,
   `--langcheck`, `--themetest`, `--traycheck`, `--winsnap`, `--shots`, `--editslot`, `--showdialog`, `--showscreen`,
@@ -201,10 +201,10 @@ Details, exact expectations and the traps we already fell into:
 ## Release build
 
 ```powershell
-./tools/publish.ps1 -Version "v1.0.0"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
+./tools/publish.ps1 -Version "v1.0.1"     # single-file IRIS.exe + runtime + licences, ZIP + SHA256SUMS
 ```
 
-Prebuilt files for this release are attached to the GitHub Release for tag `v1.0.0`: the ZIP with the
+Prebuilt files for this release are attached to the GitHub Release for tag `v1.0.1`: the ZIP with the
 application, the patched APK, and the stock APK we started from.
 
 ## Repository layout
@@ -234,7 +234,7 @@ application, the patched APK, and the stock APK we started from.
 | [docs/SENSORS.md](docs/SENSORS.md) | telemetry sources, what UAC buys, identifier stability |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | panel not visible, dead port, dark screen, crashes, bricked APK |
 | [docs/VERIFYING.md](docs/VERIFYING.md) | the self-check switches and audits |
-| [RELEASE-NOTES.md](RELEASE-NOTES.md) | v1.0.0 contents and known issues |
+| [RELEASE-NOTES.md](RELEASE-NOTES.md) | v1.0.1 contents and known issues |
 
 ## Licence and credits
 

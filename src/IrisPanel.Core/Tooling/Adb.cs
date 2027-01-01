@@ -20,15 +20,21 @@ public sealed class Adb
     /// <summary>
     /// Windows сворачивает сеанс: выключение, перезагрузка или выход из учётки. Ставит это UI-слой
     /// на `SessionEnding`; `Environment.HasShutdownStarted` подхватывает случай, когда нас убивают
-    /// без спросу. Пока флаг стоит, `adb.exe` не запускаем вообще: процесс, рождённый уже на
-    /// разрушении сеанса, не может инициализировать свои DLL, и Windows показывает человеку окно
-    /// «adb.exe — Application Error … (0xc0000142)» (замечание 23.12: «при выключении компа всегда
-    /// вылезает ошибка adb 0xc0000142»). Ни сеанс, ни надзор в этот момент уже не нужны.
+    /// без спросу; `ShutdownGuard.OsIsShuttingDown()` подхватывает гонку — когда вызов уже летит в
+    /// `Process.Start`, а наш обработчик ещё не выполнился (фото человека 29.12 01:55:22 и ровно та
+    /// же секунда в журнале). Пока что-то из этого стоит, `adb.exe` не запускаем вообще: процесс,
+    /// рождённый на разрушении сеанса, не может инициализировать свои DLL, и Windows показывает
+    /// человеку окно «adb.exe — Application Error … (0xc0000142)» (замечание 23.12: «при выключении
+    /// компа всегда вылезает ошибка adb 0xc0000142», 01.01: «и так каждый раз при выключении»).
     /// </summary>
-    public static volatile bool ShutdownStarted;
+    public static bool ShutdownStarted
+    {
+        get => ShutdownGuard.Stopping;
+        set => ShutdownGuard.Stopping = value;
+    }
 
     /// <summary>Можно ли ещё запускать дочерние процессы (false = система завершает работу).</summary>
-    public static bool SpawnAllowed => !ShutdownStarted && !Environment.HasShutdownStarted;
+    public static bool SpawnAllowed => ShutdownGuard.ChildProcessesAllowed;
 
     private readonly string _exe;
 
@@ -117,6 +123,10 @@ public sealed class Adb
         Process? p;
         try
         {
+            // второй раз прямо перед спавном: между проверкой выше и этой строкой выключение может
+            // начаться, а окно ошибки человек получит именно за этот spawn
+            if (!SpawnAllowed)
+                return new AdbResult(-3, "", "система завершает работу — adb не запускаем");
             p = Process.Start(psi);
         }
         catch (Exception ex)

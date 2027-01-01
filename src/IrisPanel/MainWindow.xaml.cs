@@ -576,14 +576,22 @@ public partial class MainWindow : Window
             Log(Texts.T("проверка гейта выключения: до — код {0}, после — код {1} (-3 = процесс не создавался)",
                 before.Code, after.Code));
         }
-        OnSystemEnding("check");
+        // force=true: в режиме самопроверки `_exiting` стоит с самого начала (строка 81 — чтобы окно не
+        // уезжало в трей), и без force проверка вообще не входила в обработчик: 23.12 и 01.01 в журнале
+        // была строка про гейт, а «система завершает работу (check)» не появлялась, процесс оставался
+        // живым с поднятым гейтом.
+        OnSystemEnding("check", force: true);
     }
 
     /// <summary>Сеанс сворачивается: стоп надзору, таймерам, сеансу и сердцебиению, выход без
     /// новых запусков adb.exe (гейт `Adb.ShutdownStarted`) и без прятанья в трей (`_exiting`).</summary>
-    private void OnSystemEnding(string reason)
+    private void OnSystemEnding(string reason, bool force = false)
     {
-        if (_exiting) return;
+        // force нужен машинной проверке `--endcheck`: в режиме самопроверки `_exiting` стоит с самого
+        // начала (строка 81 — чтобы окно не уезжало в трей), и без force проверка не входила в
+        // обработчик: 23.12 и 01.01 в журнале была строка про гейт, а «система завершает работу (check)»
+        // не появлялась, процесс оставался живым с поднятым гейтом.
+        if (_exiting && !force) return;
         _exiting = true;
         IrisPanel.Core.Tooling.Adb.ShutdownStarted = true;
         _watch.Stop();

@@ -53,4 +53,43 @@ public class AdbShutdownTests
         }
         finally { Adb.ShutdownStarted = false; }
     }
+
+    /// <summary>Гонка фикса v0.0.48 (фото человека 29.12 01:55:22: окно `adb.exe 0xc0000142` и ровно
+    /// та же секунда «система завершает работу» в журнале): spawn улетает раньше, чем наш обработчик
+    /// поднимет флаг. Поэтому гейт обязан смотреть и на признак Windows `SM_SHUTTINGDOWN` — его
+    /// поднимает система, а не мы.</summary>
+    [Fact]
+    public void Гейт_смотрит_на_флаг_Windows_а_не_только_на_наш()
+    {
+        // на живом рабочем столе выключения нет; если признак вдруг true — все прогоны встанут
+        Assert.False(ShutdownGuard.OsIsShuttingDown());
+        Assert.True(ShutdownGuard.ChildProcessesAllowed);
+
+        ShutdownGuard.Stopping = true;
+        try
+        {
+            Assert.False(ShutdownGuard.ChildProcessesAllowed);
+            Assert.False(Adb.SpawnAllowed);
+            Assert.True(Adb.ShutdownStarted);
+        }
+        finally { ShutdownGuard.Stopping = false; }
+
+        Assert.True(ShutdownGuard.ChildProcessesAllowed, "после снятия флага запуск снова разрешён");
+        Assert.False(Adb.ShutdownStarted);
+    }
+
+    /// <summary>`Adb.ShutdownStarted` больше не поле, а общий флаг со `ShutdownGuard.Stopping`:
+    /// UI-слой поднимает его по-старому, а чувствуют все.</summary>
+    [Fact]
+    public void Флаг_adb_и_флаг_стража_одни_и_те_же()
+    {
+        Adb.ShutdownStarted = true;
+        try
+        {
+            Assert.True(ShutdownGuard.Stopping);
+            ShutdownGuard.Stopping = false;
+            Assert.False(Adb.ShutdownStarted);
+        }
+        finally { ShutdownGuard.Stopping = false; Adb.ShutdownStarted = false; }
+    }
 }
