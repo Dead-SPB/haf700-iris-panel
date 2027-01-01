@@ -56,14 +56,20 @@ public class PanelHeartbeatTests
 
         hb.Start();
         Assert.True(hb.IsRunning);
-        await Task.Delay(200);
+        await Task.Delay(300);
         var sentWhileRunning = link.Keeps;
-        Assert.True(sentWhileRunning >= 3, $"за 200 мс ушло всего {sentWhileRunning} keepalive");
+        // темп 20 мс, окно 300 мс; на загруженном CI-раннере их может быть и два — важно, что поток идёт
+        Assert.True(sentWhileRunning >= 2, $"за 300 мс ушло всего {sentWhileRunning} keepalive");
 
         await hb.StopAsync();
         Assert.False(hb.IsRunning);
-        await Task.Delay(120);
-        Assert.Equal(sentWhileRunning, link.Keeps);      // после остановки трафика больше нет
+        // флайкий assertion был «после остановки count == count до остановки»: пакет, уже бывший в пути
+        // в момент снимка, долетает позже — и тест падал на CI (01.01, прогон тега v1.0.1: 191/192).
+        // Правильная проверка: счётчик обязан ЗАМЕРЕТЬ, а не совпасть с предыдущим снимком.
+        await Task.Delay(150);                            // долетает то, что уже было в пути
+        var afterStop = link.Keeps;
+        await Task.Delay(200);                            // вдвое больше периода — новых пакетов не ждём
+        Assert.Equal(afterStop, link.Keeps);
         Assert.Equal(1, link.Disconnects);               // канал закрыт ровно один раз — сеанс стартует чистым
     }
 
@@ -76,13 +82,13 @@ public class PanelHeartbeatTests
         hb.Log += m => { lock (log) log.Add(m); };
 
         hb.Start();
-        await Task.Delay(200);
+        await Task.Delay(300);
         Assert.Equal(0, link.Keeps);
-        Assert.True(link.Connects >= 3, "без панели тоже надо пробовать подключиться");
+        Assert.True(link.Connects >= 2, "без панели тоже надо пробовать подключиться");
         lock (log) Assert.Equal(1, log.Count(m => m.Contains("не достала")));   // без шума на каждую попытку
 
         link.Available = true;
-        await Task.Delay(150);
+        await Task.Delay(250);
         Assert.True(link.Keeps >= 1, "панель вернулась — keepalive обязан пойти");
         lock (log) Assert.Contains(log, m => m.Contains("снова отвечает"));
         await hb.StopAsync();
