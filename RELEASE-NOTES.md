@@ -3,6 +3,25 @@
 Everything below was exercised on one real Cooler Master HAF 700 EVO IRIS panel and one Windows 11 x64
 host. Where a claim is weaker than that, it says so.
 
+## v1.0.2 - our own adb server, and no more frozen watchdog
+
+- The panel link now uses **our own adb server on port 5038** (every command goes as
+  `adb -P 5038 ...`). On 5037 everybody else lives: on the author's machine `C:\adb\adb.exe`
+  (platform-tools 36.0.0) sits in PATH while the release ships 37.0.3 - a client of another version
+  kills the "foreign" server and starts its own, the device list went empty, and our watchdog answered
+  by running `adb kill-server`, which itself crashed `adb.exe` with 0xc0000409 (Windows Error
+  Reporting records on 01.01 17:19:10). On a private port nobody can evict us.
+- Watchdog recovery is now a ladder: idempotent `adb start-server` first, and `kill-server` only if the
+  device still did not appear. Previously `kill-server` was always the first move.
+- Fixed a hang in our adb wrapper: `adb devices`/`start-server` fork an adb *server*, and that server
+  inherits the redirected pipes, so EOF on stdout may never come - `WaitForExit()` and `Dispose()` then
+  waited forever (a test run froze completely). We now wait for the client process with a timeout, take
+  whatever the pipes gave us, and never block on the forked server's handles.
+- The watchdog message about a foreign adb is no longer an accusation but information: it names the
+  other adb and states that we listen on 5038.
+- Tests: 196 (4 new: port is ours, every command carries `-P`, an explicit `-P` is not overridden, the
+  server on our port answers and returns its output).
+
 ## v1.0.1 — the shutdown error window is gone
 
 - Fixed: at every Windows shutdown the screen showed `adb.exe - Application Error (0xc0000142)`.

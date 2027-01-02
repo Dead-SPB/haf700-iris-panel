@@ -1228,7 +1228,7 @@ public partial class MainWindow : Window
                 _lastAdbRestart = DateTime.Now;
                 var foreign = PanelHealthProbe.ForeignAdbOnPath(path);
                 if (foreign is not null)
-                    Log(Texts.T("надзор: в PATH есть другой adb ({0}) — он глушит наш сервер, список устройств пустеет", foreign));
+                    Log(Texts.T("надзор: в PATH есть другой adb ({0}) — мы на порту {1}, он нас не глушит", foreign, IrisPanel.Core.Tooling.Adb.ServerPort));
                 var back = await PanelHealthProbe.RestartAdbServerAsync(adb);
                 Log(back
                     ? Texts.Tr("надзор: adb-сервер перезапущен, панель снова видна")
@@ -1576,7 +1576,7 @@ public partial class MainWindow : Window
             Log(Texts.Tr("перезапускаю adb-сервер…"));
             var foreign = PanelHealthProbe.ForeignAdbOnPath(adbPath);
             if (foreign is not null)
-                Log(Texts.T("надзор: в PATH есть другой adb ({0}) — он глушит наш сервер, список устройств пустеет", foreign));
+                Log(Texts.T("надзор: в PATH есть другой adb ({0}) — мы на порту {1}, он нас не глушит", foreign, IrisPanel.Core.Tooling.Adb.ServerPort));
             var adb = new Adb(adbPath);
             var back = await PanelHealthProbe.RestartAdbServerAsync(adb);
             _lastAdbRestart = DateTime.Now;      // надзор сразу после этого не должен повторять

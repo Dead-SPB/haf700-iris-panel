@@ -642,7 +642,7 @@ public static class Texts
         ["надзор: сбой проверки — "] = ("watchdog: check failed — ", "Überwachung: Prüfung fehlgeschlagen — "),
         ["надзор: adb-сервер перезапущен, панель снова видна"] = ("watchdog: adb server restarted, the panel is visible again", "Überwachung: adb-Server neu gestartet, Panel wieder sichtbar"),
         ["надзор: перезапуск adb-сервера не помог — это правда USB-уровень"] = ("watchdog: restarting the adb server did not help — it really is a USB issue", "Überwachung: adb-Server-Neustart half nicht — es ist wirklich ein USB-Problem"),
-        ["надзор: в PATH есть другой adb ({0}) — он глушит наш сервер, список устройств пустеет"] = ("watchdog: another adb is in PATH ({0}) — it kills our server, the device list goes empty", "Überwachung: ein anderes adb ist im PATH ({0}) — es beendet unseren Server, die Geräteliste wird leer"),
+        ["надзор: в PATH есть другой adb ({0}) — мы на порту {1}, он нас не глушит"] = ("watchdog: another adb is in PATH ({0}) — we listen on port {1}, it cannot silence us", "Überwachung: ein anderes adb ist im PATH ({0}) — wir laufen auf Port {1}, er kann uns nicht stören"),
         ["Перезапустить ADB"] = ("Restart ADB", "ADB neu starten"),
         ["перезапускаю adb-сервер…"] = ("restarting the adb server…", "adb-Server wird neu gestartet…"),
         ["adb-сервер перезапущен, панель снова видна"] = ("adb server restarted, the panel is visible again", "adb-Server neu gestartet, Panel wieder sichtbar"),

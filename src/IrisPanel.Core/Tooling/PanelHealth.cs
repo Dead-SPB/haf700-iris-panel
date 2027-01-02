@@ -134,22 +134,31 @@ public static class PanelHealthProbe
     }
 
     /// <summary>
-    /// Перезапуск adb-сервера. Дешевле и безопаснее, чем дёргать кабель: панель это не касается,
+    /// Починка потерянного adb-списка — лесенкой, от дешёвого к дорогому. Панель это не касается:
     /// рвётся только наш USB-туннель. Возвращает, появилась ли панель в списке.
+    ///
+    /// Раньше первым шагом всегда шёл `kill-server`, и именно он ронял adb.exe с 0xc0000409 (WER
+    /// 01.01 17:19:10): убивать сервер — тянет убить и свой же. Поэтому сначала идемпотентный
+    /// `start-server` (он ничего не убивает, а наш сервер на порту `Adb.ServerPort` либо есть, либо
+    /// поднимается), и только если панель так и не появилась — убиваем и поднимаем заново.
     /// </summary>
     public static async Task<bool> RestartAdbServerAsync(Adb adb, CancellationToken ct = default)
     {
+        await adb.RunAsync(new[] { "start-server" }, 30_000, ct);
+        await Task.Delay(2_500, ct);
+        if ((await adb.DevicesAsync(ct)).Output.Contains(Adb.PanelSerial)) return true;
+
         await adb.RunAsync(new[] { "kill-server" }, 20_000, ct);
         await Task.Delay(1_500, ct);
         await adb.RunAsync(new[] { "start-server" }, 30_000, ct);
         await Task.Delay(2_500, ct);
-        var devices = await adb.DevicesAsync(ct);
-        return devices.Output.Contains(Adb.PanelSerial);
+        return (await adb.DevicesAsync(ct)).Output.Contains(Adb.PanelSerial);
     }
 
     /// <summary>
-    /// Чужой adb в PATH — вероятная причина, почему сервер теряет устройство: клиент другой версии
-    /// убивает чужой сервер и поднимает свой. Нужно, чтобы человек об этом узнал.
+    /// Чужой adb в PATH. Раньше это была вероятная причина пустого списка (клиент другой версии убивает
+    /// чужой сервер); теперь мы сидим на своём порту (`Adb.ServerPort`), поэтому это справочная
+    /// информация, а не обвинение — человеку всё равно стоит о ней знать.
     /// </summary>
     public static string? ForeignAdbOnPath(string? ourAdbPath)
     {

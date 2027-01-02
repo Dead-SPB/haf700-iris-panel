@@ -2,6 +2,15 @@
 
 Everything here was actually hit and fixed on real hardware.
 
+## Another program also uses adb
+
+We do not share the usual adb server: every command we run is `adb -P 5038 ...`, so our server lives on
+port 5038 and belongs to us alone. A phone tool, an emulator or Cooler Master's own software running
+`adb` on the default 5037 cannot evict us, and we never kill their server. If a device disappears from
+*their* `adb devices` right after they started, that is a fight between their own versions, not with us.
+Our watchdog says so in the log: "another adb is in PATH (...) - we listen on port 5038, it cannot
+silence us".
+
 ## Panel and ADB
 
 | Symptom | Cause and cure |

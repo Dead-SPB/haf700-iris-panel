@@ -18,6 +18,28 @@ public sealed class Adb
     public const int DevicePanelPort = 9900;
 
     /// <summary>
+    /// Порт НАШЕГО adb-сервера. Общепринятый 5037 занимают все подряд: на машине человека в PATH
+    /// лежит `C:\adb\adb.exe` (platform-tools 36.0.0), а мы возим свой 37.0.3. Клиент другой версии
+    /// видит чужой сервер, убивает его и поднимает свой («server version doesn't match, killing
+    /// existing server») — из-за этого список устройств пустел, а надзор каждые пару минут запускал
+    /// `kill-server`, который ронял adb.exe с 0xc0000409 (WER 01.01 17:19:10). Сидим на 5038: нас
+    /// чужой adb не трогает, и нам не нужно его убивать.
+    /// </summary>
+    public const int ServerPort = 5038;
+
+    /// <summary>
+    /// Оборачивает команды в `-P <наш порт>`. Если вызывающий сам указал `-P` (диагностика, `IrisCli`),
+    /// не трогаем.
+    /// </summary>
+    public static IReadOnlyList<string> WithPort(IReadOnlyList<string> args)
+    {
+        if (args.Contains("-P")) return args;
+        var list = new List<string>(args.Count + 2) { "-P", ServerPort.ToString() };
+        list.AddRange(args);
+        return list;
+    }
+
+    /// <summary>
     /// Windows сворачивает сеанс: выключение, перезагрузка или выход из учётки. Ставит это UI-слой
     /// на `SessionEnding`; `Environment.HasShutdownStarted` подхватывает случай, когда нас убивают
     /// без спросу; `ShutdownGuard.OsIsShuttingDown()` подхватывает гонку — когда вызов уже летит в
@@ -118,7 +140,7 @@ public sealed class Adb
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
-        foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var a in WithPort(args)) psi.ArgumentList.Add(a);
 
         Process? p;
         try
@@ -135,26 +157,31 @@ public sealed class Adb
         }
         if (p is null) return new AdbResult(-2, "", "Process.Start вернул null");
 
-        using (p)
+        var stdoutTask = p.StandardOutput.ReadToEndAsync();
+        var stderrTask = p.StandardError.ReadToEndAsync();
+
+        // `adb devices` и `start-server`, не застав сервера, форкают adb-сервер, и тот наследует наши
+        // трубки: EOF по stdout может не наступить никогда. `WaitForExit()`/`Dispose()` ждут дренажа
+        // потоков и на такой команде висят вечности (02.01: тест «сервер на нашем порту отвечает»
+        // положил прогон намертво). Поэтому выход процесса ждём на отдельном потоке, а сами
+        // возвращаемся по таймауту, сколько успели прочитать — то и отдаём.
+        var exitWait = Task.Run(() => { try { p.WaitForExit(); } catch { /* уже мёртв */ } });
+        if (await Task.WhenAny(exitWait, Task.Delay(timeoutMs, ct)) != exitWait)
         {
-            var stdoutTask = p.StandardOutput.ReadToEndAsync();
-            var stderrTask = p.StandardError.ReadToEndAsync();
-
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(timeoutMs);
-            try
-            {
-                await p.WaitForExitAsync(cts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                try { p.Kill(entireProcessTree: true); } catch { /* уже мёртв */ }
-                var to = $"[таймаут {timeoutMs} мс] adb {string.Join(' ', args)}";
-                return new AdbResult(-1, SafeResult(stdoutTask), SafeResult(stderrTask) + Environment.NewLine + to);
-            }
-
-            return new AdbResult(p.ExitCode, SafeResult(stdoutTask), SafeResult(stderrTask));
+            // убиваем только клиента: форкнутый сервер нам нужен живой
+            try { p.Kill(entireProcessTree: false); } catch { /* уже мёртв */ }
+            var to = $"[таймаут {timeoutMs} мс] adb {string.Join(' ', args)}";
+            return new AdbResult(-1, SafeResult(stdoutTask), SafeResult(stderrTask) + Environment.NewLine + to);
         }
+
+        // процесс вышел; обычно трубка закрывается вместе с ним. Ждём дренаж коротко: если его держит
+        // форкнутый сервер, больше не ждём — иначе виснет до конца жизни процесса.
+        await Task.WhenAny(Task.WhenAll(stdoutTask, stderrTask), Task.Delay(5_000));
+
+        int code;
+        try { code = p.ExitCode; } catch { code = -1; }
+        try { p.Dispose(); } catch { /* трубку держит сервер — финализатор разберётся */ }
+        return new AdbResult(code, SafeResult(stdoutTask), SafeResult(stderrTask));
 
         static string SafeResult(Task<string> t) => t.IsCompletedSuccessfully ? t.Result : "";
     }
